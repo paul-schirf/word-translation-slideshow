@@ -35,12 +35,13 @@ Work as a seasoned developer on a small team, where the humans are your fellow d
 
 ## Application Requirements
 
+- The study screen is a slide show with several pictures per session.
 - The study screen must support German picture labels and English translations initially.
-- Languages and scheduling data must be data-driven, not hard-coded as application constants.
-- Use spaced repetition: same-session review, then 1, 3, 7, and 14 days.
+- Languages must be data-driven, not hard-coded as application constants.
+- Missed words come back later in the same visit. Do not add scheduling across days.
 - Each placement has one source word and one translation.
 - Save study progress in browser storage.
-- Accept only valid `.jpg`, `.jpeg` and `.webp` files.
+- Accept only valid `.jpg`, `.jpeg`, `.png` and `.webp` files.
 - Enforce the 1 MB image limit.
 - Keep accessibility in scope: keyboard use, phone layout, and a non-dragging placement option.
 - Prevent database credentials and secrets from reaching the browser.
@@ -56,7 +57,6 @@ Work as a seasoned developer on a small team, where the humans are your fellow d
 ## Testing and Release
 
 - Write focused unit tests and end-to-end tests for new behavior.
-- Pass clock-controlled values into scheduling logic rather than reading the current time inside it.
 - Run the smallest relevant test suite before broader validation.
 - GitHub Actions should run tests for every change and publish only passing builds from `main`.
 - Do not create deployment credentials or modify release configuration without explicit approval.

@@ -12,9 +12,9 @@ It is a personal project built with AI help. The code, words and design must be 
 ## What it does (Decided)
 
 **Study screen**
-- Shows a picture with about five words placed on the objects.
+- Shows a slide show: several pictures in each session, one at a time, each with about five words placed on the objects.
 - Tap a word to see its meaning, then mark "Knew it" or "Not yet".
-- Missed words come back sooner. Known words come back later.
+- Missed words come back later in the same visit.
 - Counts how often each word was seen, shows a progress bar, and remembers progress.
 
 **Builder screen**
@@ -28,15 +28,16 @@ It is a personal project built with AI help. The code, words and design must be 
 | Topic | Decision |
 |---|---|
 | App | TypeScript and current Angular, with standalone components and signals |
-| Pictures | **JPG and WebP files only** |
+| Pictures | **JPG, PNG and WebP files only** |
 | Word data | Each word, its language and its translation belong to a location on a picture. Each placement has one source word and one translation |
 | Database | **Cloudflare D1** |
 | Builder access | Paul-only authentication in version 1, with a design that can support later user accounts |
 | Initial languages | German picture labels and English translations; language choices must be data-driven |
-| Review timing | Same session, then 1, 3, 7 and 14 days. A session is one visit to the website |
+| Review | Missed words return in the same visit. No scheduling across days |
 | App hosting | Cloudflare Pages or Workers, free plan, separate from existing sites, which must not be changed |
 | Tests and release | GitHub Actions runs the tests after every change and publishes when they pass |
 | AI helper | MCP server in C#, using the official C# SDK, running on Paul's computer |
+| Word files | Created by an administrative task, never written by hand. Only a developer testing the app needs to see the JSON |
 | AI in the app | None. The app must work fully without it |
 | Cost | Nothing extra. No payment method can be added to any service, including for a free tier. Stop and ask before any step that could cost money |
 | Repository | Public. No secrets, personal information or past employer material |
@@ -50,7 +51,7 @@ It is a personal project built with AI help. The code, words and design must be 
 ## Pictures
 
 Decided:
-- Accept `.jpg`, `.jpeg` and `.webp` only.
+- Accept `.jpg`, `.jpeg`, `.png` and `.webp` only.
 - Use only pictures we made or have the right to share. No real people's faces, and no names or addresses. Record each source in the README.
 - Check the file's contents, not just its extension.
 - Remove hidden photo data, such as GPS location, before saving.
@@ -59,27 +60,25 @@ Decided:
 Proposed:
 - Keep pictures as files and store only their names in the database.
 
-## Review scheduling (Decided)
+## Study rules (Decided)
 
-- "Knew it" moves a word up one step. "Not yet" returns it to the start.
-- A missed word comes back later in the same visit, after the other due words.
-- "1 day" means the next calendar day, in the browser's local time. The longer intervals count calendar days the same way.
-- A word that passes the 14-day review stays in rotation every 14 days.
-- Every word has a permanent ID, starting with the first hand-written word file, so saved progress survives the move to the API.
+- A missed word comes back later in the same visit, after the other words. A session is one visit to the website.
+- There is no scheduling across days. If it is added later, it will be based on other factors, not fixed intervals.
+- Every word has a permanent ID, starting with the first word file, so saved progress survives the move to the API.
 
 ## Data design (Proposed)
 
 - `languages`: id, code, name
-- `word_sets`: id, title, picture id, source language id, translation language id
+- `word_sets`: id, title, source language id, translation language id
+- `word_set_pictures`: word set id, picture id, position in the slide show
 - `pictures`: id, file name or object key, title, source, width, height
-- `placements`: id, word set id, x and y as percentages of the picture, source text, translation text
+- `placements`: id, word set id, picture id, x and y as percentages of the picture, source text, translation text
 
 Table changes are kept as numbered SQL migration files in the repository. The final picture storage key depends on Q4.
 
 ## Other proposals
 
 - **API:** a small Cloudflare Worker reads and writes Cloudflare D1. D1 credentials are not stored in or sent to the browser.
-- **Scheduling:** five boxes. "Knew it" moves a word up one and it waits longer. "Not yet" returns it to box 1. The logic lives in its own service, and the current time is passed in so it can be tested.
 - **Progress:** saved in the browser, with a reset button.
 - **Word file:** JSON with a version number, used by the AI helper and for backups, and checked when loaded.
 - **Hosting:** Cloudflare Workers with static assets instead of Pages, so the app and API deploy together.
@@ -89,13 +88,14 @@ Table changes are kept as numbered SQL migration files in the repository. The fi
 
 ## Build order (Proposed update)
 
-1. Angular project and study screen with automated tests, using one hand-written word file. Find or take a picture we can share, and record its source in the README. Use git from the start.
-2. GitHub, with Actions running the tests.
-3. Automatic publishing to Cloudflare. First version ready to show employers.
-4. Cloudflare D1 database and a read-only API. Switch the study screen from the file to the API.
-5. Authentication for the builder.
-6. Builder screen.
-7. C# MCP helper. Check that the MCP server connects in Claude Code.
+1. Angular project and study screen with automated tests, using one word file generated by a script. Find or make pictures we can share, and record their sources in the README. Use git from the start.
+2. Basic builder that runs only on the developer's computer: add a picture, click to place a word, type the word and translation, and download the word file.
+3. GitHub Actions running the tests.
+4. Automatic publishing to Cloudflare. First version ready to show employers.
+5. Cloudflare D1 database and a read-only API. Switch the study screen from the file to the API.
+6. Authentication for the builder.
+7. Finish the builder screen and save to the database.
+8. C# MCP helper. Check that the MCP server connects in Claude Code.
 
 ## Open questions
 
