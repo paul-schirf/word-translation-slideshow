@@ -13,11 +13,11 @@ This describes the intended design. Nothing is built yet. `SPEC.md` is the sourc
 
 ## Rules that apply across parts
 
-- Keep languages and review intervals data-driven. Initial content is German picture labels with English translations.
-- Keep review scheduling in a testable service, and pass the current time into it. The schedule is same session, then 1, 3, 7 and 14 days. A session is one visit to the website, and a missed word comes back later in it, after the other due words. Days are calendar days in the browser's local time. A word that passes the 14-day review repeats every 14 days.
-- Give every word a permanent ID, starting with the first hand-written word file.
+- Keep languages data-driven. Initial content is German picture labels with English translations.
+- Keep study behavior in a testable service. A missed word comes back later in the same visit, after the other words. A session is one visit to the website. There is no scheduling across days.
+- Give every word a permanent ID, starting with the first word file.
 - Keep imported and exported word data in versioned JSON, and validate it when loaded.
-- Accept only valid `.jpg`, `.jpeg` and `.webp` images, checking the file content as well as the extension. The maximum size is 1 MB. Remove hidden location metadata before storing. Pictures must not show real people's faces.
+- Accept only valid `.jpg`, `.jpeg`, `.png` and `.webp` images, checking the file content as well as the extension. The maximum size is 1 MB. Remove hidden location metadata before storing. Pictures must not show real people's faces.
 - The builder is for Paul only in version 1, with room for later user accounts. Do not add a broader user system or choose an authentication provider without approval.
 - Keep the app usable by keyboard and on a phone, including a way to position labels without dragging.
 - Stay within the free Cloudflare plan and keep deployment secrets out of the repository.
