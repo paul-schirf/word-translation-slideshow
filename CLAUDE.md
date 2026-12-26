@@ -1,0 +1,66 @@
+# Claude Project Instructions
+
+## Project
+
+Build Picture Words, a small Angular and TypeScript application for learning vocabulary from pictures.
+
+Read `SPEC.md` and `ARCHITECTURE.md` before making implementation decisions. Treat **Decided** items as requirements and **Proposed** items as suggestions until approved.
+
+## Working Agreement
+
+- Make plans for each step before implementation.
+- Put reviewable plan markdown in `plans/`.
+- Do not implement a step until the plan has been reviewed.
+- Ask before making decisions that could have a large architecture, cost, security, privacy, or scope impact.
+- Stop and ask before taking any action that could cost money.
+- No payment method can be added to any service, including for a free tier.
+- Prefer small, focused changes and existing project conventions.
+- Keep the public repository free of secrets, personal information, and past employer material.
+- Use only pictures the project has permission to share. Never include real people's faces, names, addresses, or hidden location metadata.
+
+## Technology
+
+- Use current Angular with standalone components and signals.
+- Use TypeScript for application and test code.
+- Use Cloudflare Workers for API logic and Cloudflare D1 for SQL data.
+- Use Cloudflare infrastructure only within the free-plan limits unless explicitly approved.
+- Do not introduce Docker, AWS, Terraform, or Neon.
+- The Worker API is planned, but the spec does not choose REST. If REST endpoints are chosen, maintain an OpenAPI contract and use Swagger UI for API exploration; do not assume REST until agreed.
+- Keep AI outside the application runtime. The app must work without MCP or AI.
+- The C# MCP server is a local development tool using the official C# SDK.
+
+## Application Requirements
+
+- The study screen must support German picture labels and English translations initially.
+- Languages and scheduling data must be data-driven, not hard-coded as application constants.
+- Use spaced repetition: same-session review, then 1, 3, 7, and 14 days.
+- Each placement has one source word and one translation.
+- Save study progress in browser storage.
+- Accept only valid `.jpg`, `.jpeg` and `.webp` files.
+- Enforce the 1 MB image limit.
+- Keep accessibility in scope: keyboard use, phone layout, and a non-dragging placement option.
+- Prevent database credentials and secrets from reaching the browser.
+
+## Data and Migrations
+
+- Keep SQL migrations numbered and versioned in the repository.
+- Use clear names and migration-safe changes.
+- Validate imported JSON against a versioned schema.
+- Keep picture files separate from SQL tables unless the approved design changes.
+- Preserve progress and word-set behavior in testable services.
+
+## Testing and Release
+
+- Write focused unit tests and end-to-end tests for new behavior.
+- Pass clock-controlled values into scheduling logic rather than reading the current time inside it.
+- Run the smallest relevant test suite before broader validation.
+- GitHub Actions should run tests for every change and publish only passing builds from `main`.
+- Do not create deployment credentials or modify release configuration without explicit approval.
+
+## File and Documentation Practices
+
+- Use descriptive filenames and directories.
+- Add or update relevant documentation with code changes.
+- Do not add generated dependencies or build artifacts unless required by the project setup.
+- Keep Markdown plans specific, bounded, and reviewable.
+- Treat `CLAUDE.md` and `SPEC.md` as project instructions, and keep them consistent when requirements change.

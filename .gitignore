@@ -1,0 +1,17 @@
+# Local test pictures and word lists; not for the public repository
+inbound/
+
+# Dependencies and build output
+node_modules/
+dist/
+.angular/
+bin/
+obj/
+
+# Local configuration and secrets
+.wrangler/
+.dev.vars
+.env*
+
+# Playwright MCP output
+.playwright-mcp/
