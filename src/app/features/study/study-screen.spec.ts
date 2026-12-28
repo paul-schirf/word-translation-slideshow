@@ -80,35 +80,47 @@ describe('StudyScreen', () => {
     expect(page().querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
   });
 
-  it('shows the translation and counts the word as seen once per opening', async () => {
+  it('labels in English and shows no German until a label is selected', async () => {
     await serveWordSet();
 
-    await click('der Becher');
-    await click('der Becher');
+    expect(button('cup').textContent?.trim()).toBe('cup');
+    expect(text()).not.toMatch(/der Becher|das Dach/);
 
-    expect(text()).toContain('English: cup');
+    await click('cup');
+
+    expect(text()).toContain('der Becher');
+    expect(text()).not.toContain('das Dach');
+  });
+
+  it('shows the German word and counts the word as seen once per opening', async () => {
+    await serveWordSet();
+
+    await click('cup');
+    await click('cup');
+
+    expect(text()).toContain('der Becher');
     expect(text()).toContain('Seen 1 time');
   });
 
   it('locks a missed word and returns focus to its label', async () => {
     await serveWordSet();
-    await click('der Becher');
+    await click('cup');
 
     await click('Not yet');
 
     expect(text()).toContain('This word comes back later.');
     expect(() => button('Knew it')).toThrow();
-    expect(document.activeElement).toBe(button('der Becher'));
+    expect(document.activeElement).toBe(button('cup'));
   });
 
   it('shows the finished message and can start again', async () => {
     await serveWordSet();
-    for (const word of ['der Becher', 'das Dach']) {
+    for (const word of ['cup', 'roof']) {
       await click(word);
       await click('Knew it');
     }
     await click('Next');
-    await click('der Teller');
+    await click('plate');
     await click('Knew it');
 
     expect(text()).toContain('You knew every word.');
@@ -126,11 +138,11 @@ describe('StudyScreen', () => {
 
   const heading = () => page().querySelector('h2');
 
-  it.each(['der Becher', 'Knew it'])(
+  it.each(['cup', 'Knew it'])(
     'moves focus to the heading when an arrow key removes "%s"',
     async (focused) => {
       await serveWordSet();
-      await click('der Becher');
+      await click('cup');
       button(focused).focus();
 
       await press('ArrowRight');
@@ -150,12 +162,12 @@ describe('StudyScreen', () => {
 
   it('moves focus to the heading after starting again', async () => {
     await serveWordSet();
-    for (const word of ['der Becher', 'das Dach']) {
+    for (const word of ['cup', 'roof']) {
       await click(word);
       await click('Knew it');
     }
     await click('Next');
-    await click('der Teller');
+    await click('plate');
     await click('Knew it');
 
     await click('Start again');
@@ -165,7 +177,7 @@ describe('StudyScreen', () => {
 
   it('resets only after confirmation', async () => {
     await serveWordSet();
-    await click('der Becher');
+    await click('cup');
     await click('Knew it');
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
 
@@ -175,7 +187,7 @@ describe('StudyScreen', () => {
     confirm.mockReturnValue(true);
     await click('Reset progress');
     expect(text()).toContain('0 of 3 words known');
-    await click('der Becher');
+    await click('cup');
     expect(text()).toContain('Seen 1 time');
   });
 });

@@ -13,7 +13,7 @@ This describes the intended design. Only the study screen (build step 1) exists 
 
 ## Rules that apply across parts
 
-- Keep languages data-driven. Initial content is German picture labels with English translations.
+- Keep languages data-driven. Initial content is German words with English translations: pictures are labelled in English and you recall the German.
 - Keep study behavior in a testable service. A missed word comes back later in the same visit, after the other words. A session is one visit to the website. There is no scheduling across days.
 - Give every word a permanent ID, starting with the first word file.
 - Keep imported and exported word data in versioned JSON, and validate it when loaded.

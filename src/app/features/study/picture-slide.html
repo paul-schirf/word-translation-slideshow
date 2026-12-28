@@ -19,7 +19,7 @@
       [attr.aria-pressed]="placement.id === selectedWordId()"
       (click)="wordSelected.emit(placement)"
     >
-      <span [attr.lang]="wordLanguageCode()">{{ placement.word }}</span>
+      <span [attr.lang]="labelLanguageCode()">{{ placement.translation }}</span>
       @if (status === 'known') {
         <span aria-hidden="true">✓</span><span class="visually-hidden">, known</span>
       } @else if (status === 'missed') {
