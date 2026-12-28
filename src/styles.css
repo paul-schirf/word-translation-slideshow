@@ -1,0 +1,47 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f7f7f5;
+  color: #1f2933;
+  font-family: system-ui, sans-serif;
+}
+
+/* Buttons look like plain text. The focus outline below still shows where the keyboard is. */
+button {
+  border: 0;
+  background: none;
+  color: #1c4fd8;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  text-decoration: underline;
+}
+
+nav button,
+.answers button,
+.finished button,
+.reset {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+}
+
+:focus-visible {
+  outline: 3px solid #1c64f2;
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

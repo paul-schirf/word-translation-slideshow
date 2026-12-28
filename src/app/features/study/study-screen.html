@@ -1,0 +1,57 @@
+<main>
+  <h1>Picture Words</h1>
+
+  @let state = loadState();
+  @switch (state.status) {
+    @case ('loading') {
+      <p role="status">Loading pictures…</p>
+    }
+    @case ('error') {
+      <p role="alert">The words could not be loaded. Reload the page to try again.</p>
+    }
+    @case ('ready') {
+      <div class="progress">
+        <label for="known-words">
+          {{ study.knownCount() }} of {{ study.wordCount() }} words known
+        </label>
+        <progress
+          id="known-words"
+          [max]="study.wordCount()"
+          [value]="study.knownCount()"
+        ></progress>
+      </div>
+
+      @if (study.isFinished()) {
+        <section class="finished">
+          <h2>Finished</h2>
+          <p>You knew every word.</p>
+          <button type="button" #restartButton (click)="startAgain()">Start again</button>
+        </section>
+      } @else if (study.currentPicture(); as picture) {
+        <h2 #pictureHeading tabindex="-1">{{ picture.title }}</h2>
+        <app-picture-slide
+          [picture]="picture"
+          [wordLanguageCode]="state.wordSet.sourceLanguage.code"
+          [selectedWordId]="selectedPlacement()?.id ?? null"
+          (wordSelected)="select($event)"
+        />
+        <nav aria-label="Pictures">
+          <span aria-live="polite">{{ study.slideNumber() }} of {{ study.slideCount() }}</span>
+          <button type="button" (click)="showNext()">Next</button>
+        </nav>
+        @let selected = selectedPlacement();
+        <app-word-panel
+          [placement]="selected"
+          [status]="selected ? study.statusOf(selected.id) : 'unanswered'"
+          [timesSeen]="selected ? progress.timesSeenFor(selected.id) : 0"
+          [wordLanguage]="state.wordSet.sourceLanguage"
+          [translationLanguage]="state.wordSet.translationLanguage"
+          (knewIt)="answer($event, true)"
+          (notYet)="answer($event, false)"
+        />
+      }
+
+      <button type="button" class="reset" (click)="resetProgress()">Reset progress</button>
+    }
+  }
+</main>

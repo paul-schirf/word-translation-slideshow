@@ -1,0 +1,30 @@
+<figure [style.--picture-ratio]="picture().width / picture().height">
+  <!-- A new element for each picture, so the old one is never shown under the new words. -->
+  @for (shown of [picture()]; track shown.file) {
+    <img
+      [src]="'word-sets/images/' + shown.file"
+      [alt]="shown.alt"
+      [width]="shown.width"
+      [height]="shown.height"
+    />
+  }
+  @for (placement of picture().placements; track placement.id) {
+    @let status = study.statusOf(placement.id);
+    <button
+      type="button"
+      [class]="'label ' + status"
+      [style.left.%]="placement.x"
+      [style.top.%]="placement.y"
+      [attr.data-word-id]="placement.id"
+      [attr.aria-pressed]="placement.id === selectedWordId()"
+      (click)="wordSelected.emit(placement)"
+    >
+      <span [attr.lang]="wordLanguageCode()">{{ placement.word }}</span>
+      @if (status === 'known') {
+        <span aria-hidden="true">✓</span><span class="visually-hidden">, known</span>
+      } @else if (status === 'missed') {
+        <span aria-hidden="true">↻</span><span class="visually-hidden">, comes back later</span>
+      }
+    </button>
+  }
+</figure>

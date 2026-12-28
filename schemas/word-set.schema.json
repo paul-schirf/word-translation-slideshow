@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Picture Words word set, format version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "sourceLanguage", "translationLanguage", "pictures"],
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "sourceLanguage": { "$ref": "#/definitions/language" },
+    "translationLanguage": { "$ref": "#/definitions/language" },
+    "pictures": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/picture" } }
+  },
+  "definitions": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "percentage": { "type": "number", "minimum": 0, "maximum": 100 },
+    "pixels": { "type": "integer", "minimum": 1 },
+    "language": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "name"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+        "name": { "$ref": "#/definitions/text" }
+      }
+    },
+    "picture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "title", "alt", "credit", "width", "height", "placements"],
+      "properties": {
+        "file": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.(jpg|jpeg|png|webp)$" },
+        "title": { "$ref": "#/definitions/text" },
+        "alt": { "$ref": "#/definitions/text" },
+        "credit": { "$ref": "#/definitions/text" },
+        "width": { "$ref": "#/definitions/pixels" },
+        "height": { "$ref": "#/definitions/pixels" },
+        "placements": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/placement" } }
+      }
+    },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "x", "y", "word", "translation"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "x": { "$ref": "#/definitions/percentage" },
+        "y": { "$ref": "#/definitions/percentage" },
+        "word": { "$ref": "#/definitions/text" },
+        "translation": { "$ref": "#/definitions/text" }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Picture Words: project spec
 
-Status: planning. Nothing is built yet.
+Status: step 1 of the build order (the study screen) is built. The rest is planned.
 Labels: **Decided** = Paul chose it. **Proposed** = suggested, not yet agreed. **Open** = needs an answer.
 
 ## Purpose

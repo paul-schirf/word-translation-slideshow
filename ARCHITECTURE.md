@@ -1,6 +1,6 @@
 # Architecture
 
-This describes the intended design. Nothing is built yet. `SPEC.md` is the source for decisions and open questions; treat its proposals as unapproved.
+This describes the intended design. Only the study screen (build step 1) exists so far. `SPEC.md` is the source for decisions and open questions; treat its proposals as unapproved.
 
 ## Parts
 
@@ -25,4 +25,23 @@ This describes the intended design. Nothing is built yet. `SPEC.md` is the sourc
 
 ## Commands
 
-No build, test or lint commands exist until the project is scaffolded. Add the exact commands here when they do.
+Run from the repository root. Node 22.22.3 or later is needed.
+
+| Command | What it does |
+|---|---|
+| `npm install` | Install dependencies |
+| `npm start` | Run the app at http://localhost:4200 |
+| `npm run build` | Production build into `dist/` |
+| `npm test` | File checks (`tests/unit/`) and Angular unit tests (`*.spec.ts`) |
+| `npm run typecheck` | Type-check the scripts and Node and browser tests |
+| `npm run e2e` | Browser tests, desktop and phone size. Once first: `npx playwright install chromium` |
+| `npm run generate:word-set` | Rewrite the word file after editing `scripts/word-set-data.ts` |
+
+There is no lint command.
+
+## Where things are
+
+- `schemas/word-set.schema.json`: the word file format. `src/app/core/models/word-set.ts` holds the matching types.
+- `src/app/core/services/`: study rules (plain functions), and the study, progress and word file services.
+- `src/app/features/study/`: the study screen.
+- `public/word-sets/`: the word file and its pictures.
