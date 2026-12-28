@@ -1,0 +1,148 @@
+{
+  "formatVersion": 1,
+  "sourceLanguage": {
+    "code": "de",
+    "name": "German"
+  },
+  "translationLanguage": {
+    "code": "en",
+    "name": "English"
+  },
+  "pictures": [
+    {
+      "file": "gratidao-gemini31-01.webp",
+      "title": "At the kitchen window",
+      "alt": "A woman in an apron stands at an open kitchen window, above a sink of dishes, looking out at a garden.",
+      "credit": "AI-generated (tool not recorded)",
+      "width": 714,
+      "height": 1280,
+      "placements": [
+        {
+          "id": "kitchen-window",
+          "x": 53,
+          "y": 33,
+          "word": "das Fenster",
+          "translation": "window"
+        },
+        {
+          "id": "kitchen-apron",
+          "x": 70,
+          "y": 70,
+          "word": "die Schürze",
+          "translation": "apron"
+        },
+        {
+          "id": "kitchen-plate",
+          "x": 40,
+          "y": 89,
+          "word": "der Teller",
+          "translation": "plate"
+        },
+        {
+          "id": "kitchen-mug",
+          "x": 70,
+          "y": 96,
+          "word": "die Tasse",
+          "translation": "mug"
+        },
+        {
+          "id": "kitchen-sponge",
+          "x": 32,
+          "y": 82,
+          "word": "der Schwamm",
+          "translation": "sponge"
+        }
+      ]
+    },
+    {
+      "file": "pastel-01.webp",
+      "title": "At the snack stall",
+      "alt": "A woman and a man laugh and eat fried pastries at a wooden counter at an evening food stall.",
+      "credit": "AI-generated (tool not recorded)",
+      "width": 853,
+      "height": 1280,
+      "placements": [
+        {
+          "id": "stall-cup",
+          "x": 22,
+          "y": 87,
+          "word": "der Becher",
+          "translation": "cup"
+        },
+        {
+          "id": "stall-bottle",
+          "x": 21,
+          "y": 22,
+          "word": "die Flasche",
+          "translation": "bottle"
+        },
+        {
+          "id": "stall-light-bulb",
+          "x": 63,
+          "y": 13,
+          "word": "die Glühbirne",
+          "translation": "light bulb"
+        },
+        {
+          "id": "stall-shirt",
+          "x": 80,
+          "y": 57,
+          "word": "das Hemd",
+          "translation": "shirt"
+        },
+        {
+          "id": "stall-skirt",
+          "x": 25,
+          "y": 74,
+          "word": "der Rock",
+          "translation": "skirt"
+        }
+      ]
+    },
+    {
+      "file": "08-janela.webp",
+      "title": "The yard from the window",
+      "alt": "Seen past lace curtains and a man indoors, a woman in a blue dress hangs washing in a sunny yard.",
+      "credit": "AI-generated (tool not recorded)",
+      "width": 1024,
+      "height": 1536,
+      "placements": [
+        {
+          "id": "yard-curtain",
+          "x": 28,
+          "y": 10,
+          "word": "der Vorhang",
+          "translation": "curtain"
+        },
+        {
+          "id": "yard-laundry",
+          "x": 74,
+          "y": 37,
+          "word": "die Wäsche",
+          "translation": "laundry"
+        },
+        {
+          "id": "yard-dress",
+          "x": 62,
+          "y": 48,
+          "word": "das Kleid",
+          "translation": "dress"
+        },
+        {
+          "id": "yard-coffee-pot",
+          "x": 65,
+          "y": 83,
+          "word": "die Kanne",
+          "translation": "coffee pot"
+        },
+        {
+          "id": "yard-roof",
+          "x": 68,
+          "y": 12,
+          "word": "das Dach",
+          "translation": "roof"
+        }
+      ]
+    }
+  ]
+}

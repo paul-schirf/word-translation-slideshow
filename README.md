@@ -1,0 +1,37 @@
+# Picture Words
+
+A small Angular app for learning words from pictures. Each picture has about five German words on it. Open a word to see its English meaning, then mark "Knew it" or "Not yet". Missed words come back later in the same visit.
+
+The project is built with AI help. See [SPEC.md](SPEC.md) for what it is meant to do and [ARCHITECTURE.md](ARCHITECTURE.md) for how it is put together.
+
+## Run it
+
+Node 22.22.3 or later is needed.
+
+```sh
+npm install
+npm start          # http://localhost:4200
+```
+
+## Test it
+
+```sh
+npm test           # file checks and unit tests
+npm run typecheck
+npx playwright install chromium   # once
+npm run e2e        # browser tests, desktop and phone size
+```
+
+## Words and pictures
+
+The word file, `public/word-sets/word-set.json`, is generated. Edit `scripts/word-set-data.ts`, then run `npm run generate:word-set`.
+
+Pictures are JPG, PNG or WebP, at most 1 MB, with no real people's faces and no EXIF or XMP data.
+
+| Picture | Source |
+|---|---|
+| `gratidao-gemini31-01.webp` | AI-generated; the tool is not yet recorded |
+| `pastel-01.webp` | AI-generated; the tool is not yet recorded |
+| `08-janela.webp` | AI-generated; the tool is not yet recorded |
+
+The people in these pictures are not real.

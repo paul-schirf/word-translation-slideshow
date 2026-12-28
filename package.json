@@ -1,0 +1,42 @@
+{
+  "name": "picture-words",
+  "version": "0.0.0",
+  "scripts": {
+    "generate:validator": "node scripts/build-word-set-validator.ts",
+    "generate:word-set": "node scripts/generate-word-set.ts",
+    "prestart": "npm run generate:validator",
+    "start": "ng serve",
+    "prebuild": "npm run generate:validator",
+    "build": "ng build",
+    "pretest": "npm run generate:validator",
+    "test": "node --test tests/unit/*.test.ts && ng test --watch=false",
+    "typecheck": "tsc -p tsconfig.tools.json",
+    "e2e": "playwright test"
+  },
+  "private": true,
+  "packageManager": "npm@12.2.3",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "ajv": "^8.21.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  }
+}

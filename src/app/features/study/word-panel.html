@@ -1,0 +1,26 @@
+<section aria-label="Selected word" aria-live="polite">
+  @if (placement(); as selected) {
+    <p class="word" [attr.lang]="wordLanguage().code">{{ selected.word }}</p>
+    <p class="translation">
+      {{ translationLanguage().name }}:
+      <strong [attr.lang]="translationLanguage().code">{{ selected.translation }}</strong>
+    </p>
+    <p class="seen">Seen {{ timesSeen() }} {{ timesSeen() === 1 ? 'time' : 'times' }}</p>
+    @switch (status()) {
+      @case ('known') {
+        <p>You knew this one.</p>
+      }
+      @case ('missed') {
+        <p>This word comes back later.</p>
+      }
+      @default {
+        <div class="answers">
+          <button type="button" (click)="knewIt.emit(selected.id)">Knew it</button>
+          <button type="button" (click)="notYet.emit(selected.id)">Not yet</button>
+        </div>
+      }
+    }
+  } @else {
+    <p>Select a {{ wordLanguage().name }} word to see its meaning.</p>
+  }
+</section>

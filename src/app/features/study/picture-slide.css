@@ -1,0 +1,50 @@
+:host {
+  display: flex;
+  justify-content: center;
+}
+
+/*
+ * The figure is exactly as big as the picture, so label percentages refer to the picture.
+ * Labels do not shrink, so below 20rem wide they collide; short screens scroll instead.
+ */
+figure {
+  position: relative;
+  width: min(100%, max(20rem, calc(80vh * var(--picture-ratio))));
+  margin: 0;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+/* White text with a dark shadow, to stay readable on light and dark parts of a picture. */
+.label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-shadow:
+    0 0 2px #000,
+    0 0 4px #000,
+    0 0 8px #000;
+}
+
+.label.known {
+  color: #9ff0b5;
+}
+
+.label.missed {
+  color: #ffd27a;
+}
+
+.label[aria-pressed='true'] {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}

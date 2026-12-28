@@ -1,6 +1,6 @@
 # Plan: Step 1, the study screen
 
-Status: questions and coding decisions approved. Waiting for a final read-through before building. No code has been written.
+Status: built on `feature/study-screen-build`; automated checks pass. Waiting for Paul to try it in the browser, and for P9.
 
 ## Goal
 
@@ -16,8 +16,11 @@ An Angular app that runs locally, shows a slide show of pictures, each with abou
 | P4 | What is shown when every word is marked "Knew it"? | A finished message and a "Start again" button. | Approved. |
 | P5 | How do the slides advance? | "Next" and "Previous" buttons and arrow keys, with no timer, so you can answer at your own pace. | Approved. |
 | P6 | Which pictures join the first one? | Two more, for three slides: `danca/pastel-01.webp` and `roadhome/08-janela.webp`. Please confirm both are AI-generated and safe to publish. | Approved. |
-| P7 | Which words go on them? | Pastel: das Glas (glass), die Flasche (bottle), die Lampe (lamp), das Hemd (shirt), der Rock (skirt). Window: der Vorhang (curtain), die Wäsche (laundry), das Kleid (dress), die Kanne (pot), das Dach (roof). | Approved. |
-| P8 | Which slides appear in a visit, and when do missed words return? | All pictures, in the word file's order. After the last one, the slide show goes back to the pictures with missed words. | Approved. |
+| P7 | Which words go on them? | Pastel: der Becher (cup), die Flasche (bottle), die Glühbirne (light bulb), das Hemd (shirt), der Rock (skirt). Window: der Vorhang (curtain), die Wäsche (laundry), das Kleid (dress), die Kanne (coffee pot), das Dach (roof). | Approved. |
+| P8 | Which slides appear in a visit, and when do missed words return? | All pictures, in the word file's order. After the last one, the slide show goes back to the pictures with missed words (and skipped words, see R1). | Approved. |
+| P9 | Which tool made `pastel-01.webp` and `08-janela.webp`? The README records each picture's source. | Paul names the tool. | Open. |
+
+`08-janela.webp` shows a man watching a woman from behind a curtain, which an employer could read as spying. It stays unless Paul chooses another picture.
 
 ## Coding decisions (approved)
 
@@ -43,41 +46,51 @@ An Angular app that runs locally, shows a slide show of pictures, each with abou
 
 - A format version number.
 - The source and translation languages.
-- A list of pictures in slide order, each with a file name, title, source, size and its placements.
-- Placements, each with a permanent ID, x and y as percentages, one source word and one translation.
+- A list of pictures in slide order, each with a file name, title, `alt` (description for screen readers), `credit` (where the picture came from), size and its placements.
+- Placements, each with a permanent ID, x and y as percentages, one `word` and one `translation`. The words are marked with `lang` on screen, taken from the language codes.
 
-The app checks the file against the JSON Schema when it loads. A bad file shows an error message instead of a broken screen.
+The script is `scripts/generate-word-set.ts`. It holds the words and positions and runs directly with Node 22.
+
+The pictures are in `public/word-sets/images/`, copied from `inbound/` (ignored by Git).
+
+The app checks the file against the JSON Schema when it loads. It shows a loading state, and the same error message for a failed download as for a bad file. The Ajv code is generated before start, build and test, and is ignored by Git, so it cannot go stale.
 
 **Study rules**
 
 - "Knew it" finishes a word for this visit. "Not yet" brings it back after the other words.
 - A new visit starts with all the words again.
+- **R1.** A round is one pass over the pictures that still have unfinished words. Skipped words come back, as missed words do. "2 of 3" counts the pictures in the current round.
+- **R2.** A missed word cannot be answered again until the next round. Going back shows it as "comes back later".
+- **R3.** A word is "seen" each time its translation is opened. The count is shown beside the translation.
 
 **Progress**
 
 - Saved in browser storage, keyed by word ID, with its own format version.
 - Stores how many times each word has been seen.
-- A reset button, with a confirmation.
+- **R4.** A reset button, with a confirmation, clears the saved counts and the current visit. "Start again" clears the visit only.
+- After a reload, the progress bar starts at zero and only the seen counts remain.
 - Unreadable saved data is ignored and the app starts fresh.
 
 **Screen**
 
-- One picture at a time with its word labels, "Next" and "Previous" controls, and the position, such as "2 of 3".
+- One picture at a time with its word labels, a "Next" button, and the position, such as "2 of 3".
 - The progress bar counts words marked "Knew it" across all the pictures.
 - Selecting a label shows the translation and the "Knew it" and "Not yet" buttons.
 - Times seen and the progress bar.
 - Works by keyboard and on a phone screen.
+- All buttons, including the word labels, are styled as text only: no border and no background (changed after the first build). A shadow keeps the labels readable on the pictures, and the selected label is underlined.
+- There is no "Previous" button (removed after the first build). The left arrow key still goes back within a round. This replaces the buttons described in P5.
 
 ## Order of work
 
-Work happens on a branch named `feature/study-screen`.
+Work happens on a branch named `feature/study-screen-build` (`feature/study-screen` is already merged).
 
-1. Create the Angular project at the repository root and confirm the empty app builds and tests.
+1. Create the Angular project in a temporary folder and copy it to the repository root, because the root is not empty. Merge `.gitignore`, keep `CLAUDE.md`, and turn off Angular's AI config files and analytics. Confirm the empty app builds and tests.
 2. Word file JSON Schema, its check, the script that generates the word file, and tests.
 3. Study and progress services, and tests.
 4. Study screen.
 5. End-to-end tests: move between slides, study a word, return to a missed word, reload and keep progress, reset, keyboard only, phone size.
-6. Add a README with the picture sources and the commands. Add the commands to `ARCHITECTURE.md`.
+6. Add a README with the picture sources and the commands. Add the commands to `ARCHITECTURE.md`, and update the "Nothing is built yet" lines there and in `SPEC.md`.
 
 ## Done when
 
@@ -86,4 +99,4 @@ Work happens on a branch named `feature/study-screen`.
 
 ## Not in this step
 
-GitHub Actions, publishing, the database, the builder (step 2) and the MCP helper. Picture upload checks, including the 1 MB test files, come with the builder. In this step a test only confirms that every included picture meets the format and size rules.
+GitHub Actions, publishing, the database, the builder (step 2) and the MCP helper. Picture upload checks, including the 1 MB test files, come with the builder. In this step a test only confirms that every included picture meets the format and size rules: file content as well as extension, under 1 MB, and no EXIF or XMP data.
