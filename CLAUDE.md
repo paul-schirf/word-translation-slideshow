@@ -35,11 +35,12 @@ Work as a seasoned developer on a small team, where the humans are your fellow d
 
 ## Application Requirements
 
-- The study screen is a slide show with several pictures per session.
-- The study screen labels pictures with the translation and tests recall of the source word, initially English labels and German words.
+- The study screen is a slide show over several pictures that shows one word at a time, on its object.
+- The first word shown is the presented word; the other, shown directly below it, is the translation. A setting chooses which language is presented first.
+- Tapping the presented word before the time runs out means it was known; either way the translation then appears. The times are settings, not fixed numbers in the logic.
 - Languages must be data-driven, not hard-coded as application constants.
 - Missed words come back later in the same visit. Do not add scheduling across days.
-- Each placement has one source word and one translation.
+- Each placement has two words, `word1` and `word2`, one part of speech, and an optional gender for each word.
 - Save study progress in browser storage.
 - Accept only valid `.jpg`, `.jpeg`, `.png` and `.webp` files.
 - Enforce the 1 MB image limit.

@@ -24,8 +24,8 @@ button:hover {
   text-decoration: underline;
 }
 
-nav button,
-.answers button,
+.start button,
+.controls button,
 .finished button,
 .reset {
   min-height: 2.75rem;

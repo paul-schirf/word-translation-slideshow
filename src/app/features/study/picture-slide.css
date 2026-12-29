@@ -9,7 +9,8 @@
  */
 figure {
   position: relative;
-  width: min(100%, max(20rem, calc(80vh * var(--picture-ratio))));
+  /* Leaves room for the heading above, and the status line and "Pause" below. */
+  width: min(100%, max(20rem, calc((100dvh - 16rem) * var(--picture-ratio))));
   margin: 0;
 }
 
@@ -20,12 +21,21 @@ img {
   border-radius: 0.5rem;
 }
 
-/* White text with a dark shadow, to stay readable on light and dark parts of a picture. */
-.label {
+/*
+ * The presented word is centred on its point, with room kept for the translation below it.
+ * Near an edge the pair moves inwards from the start, so the word never jumps.
+ */
+.card {
   position: absolute;
-  transform: translate(-50%, -50%);
-  min-height: 2rem;
-  padding: 0.25rem 0.5rem;
+  left: var(--x);
+  top: clamp(1rem, var(--y), 100% - 2.5rem);
+  display: grid;
+  grid-template-rows: 2rem 1.5rem;
+  justify-items: center;
+  align-items: center;
+  width: max-content;
+  transform: translate(-50%, -1rem);
+  /* White text with a dark shadow, to stay readable on light and dark parts of a picture. */
   color: #fff;
   font-size: 1rem;
   font-weight: 700;
@@ -36,15 +46,26 @@ img {
     0 0 8px #000;
 }
 
-.label.known {
+.presented {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  color: inherit;
+  font-weight: inherit;
+  text-shadow: inherit;
+}
+
+.presented span + span {
+  margin-left: 0.25rem;
+}
+
+.translation {
+  margin: 0;
+}
+
+.known .presented {
   color: #9ff0b5;
 }
 
-.label.missed {
+.missed .presented {
   color: #ffd27a;
-}
-
-.label[aria-pressed='true'] {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
 }

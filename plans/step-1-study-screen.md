@@ -1,6 +1,6 @@
 # Plan: Step 1, the study screen
 
-Later change: the labels now show English and you recall the German; see `reverse-study-direction.md`.
+Later change: the labels now show English and you recall the German; see `reverse-study-direction.md`. The workflow then changed to one word at a time with a timed reveal; see `timed-word-reveal.md`.
 
 Status: built on `feature/study-screen-build`; automated checks pass. Waiting for Paul to try it in the browser, and for P9.
 

@@ -1,67 +1,86 @@
+import { buildWordSet } from '../../testing';
 import * as rules from './study-rules';
 
-const slides: rules.SlideWordIds = [['cup', 'roof'], ['plate']];
+const ids = ['cup', 'roof', 'plate'];
+
+/** Answers the current word, by tapping or by letting the time run out, and moves on. */
+const answer = (run: rules.Run, tapped: boolean) =>
+  rules.advance(tapped ? rules.tap(run) : rules.timeOut(run));
 
 describe('study rules', () => {
-  it('starts on the first picture with every picture in the round', () => {
-    const visit = rules.startVisit(slides);
+  it('starts on the first word, not yet revealed', () => {
+    const run = rules.startRun(ids);
 
-    expect(visit.roundPictureIndexes).toEqual([0, 1]);
-    expect(visit.position).toBe(0);
-    expect(rules.wordStatus(visit, 'cup')).toBe('unanswered');
+    expect(rules.currentWordId(run)).toBe('cup');
+    expect(run.revealed).toBe(false);
   });
 
-  it('does not let a word be answered twice in one round', () => {
-    const missed = rules.markMissed(rules.startVisit(slides), 'cup');
-    const known = rules.markKnown(rules.startVisit(slides), 'roof');
+  it('counts a word as known when it is tapped in time', () => {
+    const run = rules.tap(rules.startRun(ids));
 
-    expect(rules.wordStatus(rules.markKnown(missed, 'cup'), 'cup')).toBe('missed');
-    expect(rules.wordStatus(rules.markMissed(known, 'roof'), 'roof')).toBe('known');
+    expect(run.revealed).toBe(true);
+    expect([...run.knownIds]).toEqual(['cup']);
   });
 
-  it('brings missed and skipped words back after the other pictures', () => {
-    let visit = rules.startVisit(slides);
-    visit = rules.markMissed(visit, 'cup'); // "roof" is skipped
-    visit = rules.goToNext(visit, slides);
-    visit = rules.markKnown(visit, 'plate');
-    visit = rules.goToNext(visit, slides);
+  it('ignores a tap after the time has run out', () => {
+    const run = rules.tap(rules.timeOut(rules.startRun(ids)));
 
-    expect(visit.roundPictureIndexes).toEqual([0]);
-    expect(visit.position).toBe(0);
-    expect(rules.wordStatus(visit, 'cup')).toBe('unanswered');
-    expect(rules.wordStatus(visit, 'roof')).toBe('unanswered');
+    expect(run.revealed).toBe(true);
+    expect(run.knownIds.size).toBe(0);
   });
 
-  it('keeps a missed word locked when going back within the round', () => {
-    let visit = rules.markMissed(rules.startVisit(slides), 'cup');
-    visit = rules.goToPrevious(rules.goToNext(visit, slides));
+  it('does not move on before the translation has shown', () => {
+    const run = rules.startRun(ids);
 
-    expect(rules.wordStatus(visit, 'cup')).toBe('missed');
+    expect(rules.advance(run)).toBe(run);
   });
 
-  it('starts a new round on the same picture when it is the only one left', () => {
-    let visit = rules.markKnown(rules.startVisit(slides), 'plate');
-    visit = rules.goToNext(rules.goToNext(visit, slides), slides);
-    visit = rules.goToNext(rules.markMissed(visit, 'cup'), slides);
+  it('brings untapped words back after all the others', () => {
+    let run = rules.startRun(ids);
+    run = answer(answer(answer(run, false), true), false);
 
-    expect(visit.roundPictureIndexes).toEqual([0]);
-    expect(rules.wordStatus(visit, 'cup')).toBe('unanswered');
+    expect(run.round).toEqual(['cup', 'plate']);
+    expect(run.position).toBe(0);
+    expect(run.nobodyTapped).toBe(false);
   });
 
-  it('stops at the first picture', () => {
-    const visit = rules.startVisit(slides);
+  it('reports a round that passed with no taps, on its first word only', () => {
+    let run = rules.startRun(ids);
+    run = answer(answer(answer(run, false), false), false);
+    expect(run.nobodyTapped).toBe(true);
 
-    expect(rules.goToPrevious(visit)).toBe(visit);
+    run = answer(run, false);
+
+    expect(run.nobodyTapped).toBe(false);
   });
 
-  it('is finished only when every word is known, and then stays put', () => {
-    let visit = rules.startVisit(slides);
-    visit = rules.markKnown(rules.markKnown(visit, 'cup'), 'roof');
-    expect(rules.isFinished(visit, slides)).toBe(false);
+  it('is finished once every word is known, and then stays put', () => {
+    let run = rules.startRun(ids);
+    run = answer(answer(answer(run, true), true), true);
 
-    visit = rules.markKnown(visit, 'plate');
+    expect(rules.isFinished(run)).toBe(true);
+    expect(rules.currentWordId(run)).toBeNull();
+    expect(rules.advance(run)).toBe(run);
+  });
 
-    expect(rules.isFinished(visit, slides)).toBe(true);
-    expect(rules.goToNext(visit, slides)).toBe(visit);
+  const wordSet = buildWordSet();
+  const [cup] = wordSet.pictures[0].placements;
+
+  it('presents whichever word is chosen first', () => {
+    const word1First = rules.presentedAndTranslation(wordSet, cup, 'word1');
+    const word2First = rules.presentedAndTranslation(wordSet, cup, 'word2');
+
+    expect(word1First.presented.text).toBe('cup');
+    expect(word1First.translation.text).toBe('der Becher');
+    expect(word2First.presented).toEqual(word1First.translation);
+    expect(word2First.translation).toEqual(word1First.presented);
+  });
+
+  it('lists the part of speech and each gender a word has', () => {
+    expect(rules.statusLine(wordSet, cup)).toBe('Noun · German: masculine');
+    expect(rules.statusLine(wordSet, { ...cup, word2Gender: undefined })).toBe('Noun');
+    expect(rules.statusLine(wordSet, { ...cup, word1Gender: 'common' })).toBe(
+      'Noun · English: common · German: masculine',
+    );
   });
 });

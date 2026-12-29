@@ -1,6 +1,13 @@
 # Plan: Show one word at a time, with a timed reveal
 
-Status: for review. Nothing is built yet.
+Status: approved with all recommendations (D1 to D15), and built on `feature/timed-word-reveal`. Waiting for Paul's review; not committed.
+
+Changes made while building:
+
+- "Reset progress" is on the start and finished screens only. During a run, its confirmation box would hold up the timer.
+- The picture is shorter on tall screens, so the status line and "Pause" stay in view on a phone.
+- The ✓ and ↻ marks are kept on the presented word once it is revealed.
+- Storage access moved to `browser-storage.ts`, now shared by progress and settings.
 
 ## Goal
 

@@ -1,6 +1,6 @@
 # Picture Words
 
-A small Angular app for learning words from pictures. Each picture has about five objects labelled in English. Think of the German word, select the label to check it, then mark "Knew it" or "Not yet". Missed words come back later in the same visit.
+A small Angular app for learning words from pictures. Words appear one at a time on the objects in a picture. Think of the translation and tap the word before the time runs out if you know it. The translation then appears either way. Choose English or German first. Missed words come back later in the same visit.
 
 The project is built with AI help. See [SPEC.md](SPEC.md) for what it is meant to do and [ARCHITECTURE.md](ARCHITECTURE.md) for how it is put together.
 

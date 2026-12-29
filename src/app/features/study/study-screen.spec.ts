@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PROGRESS_STORAGE } from '../../core/services/progress.service';
+import { BROWSER_STORAGE } from '../../core/services/browser-storage';
 import { WORD_SET_URL } from '../../core/services/word-set.service';
 import { buildWordSet } from '../../testing';
 import { StudyScreen } from './study-screen';
@@ -12,10 +12,19 @@ describe('StudyScreen', () => {
 
   const page = (): HTMLElement => fixture.nativeElement;
   const text = () => page().textContent?.replace(/\s+/g, ' ') ?? '';
+  const word = () => page().querySelector<HTMLButtonElement>('button.presented');
+  const translation = () => page().querySelector('.translation')!.textContent?.trim();
+  const statusLine = () => page().querySelector('.status-line')!.textContent?.trim();
+
+  /** Lets time pass, then renders. */
+  async function pass(seconds = 0): Promise<void> {
+    await vi.advanceTimersByTimeAsync(seconds * 1000);
+    fixture.detectChanges();
+  }
 
   function button(name: string): HTMLButtonElement {
-    const found = [...page().querySelectorAll('button')].find((candidate) =>
-      candidate.textContent?.trim().startsWith(name),
+    const found = [...page().querySelectorAll('button')].find(
+      (candidate) => candidate.textContent?.trim() === name,
     );
     if (!found) throw new Error(`No button named ${name}`);
     return found;
@@ -23,20 +32,33 @@ describe('StudyScreen', () => {
 
   async function click(name: string): Promise<void> {
     button(name).click();
-    await fixture.whenStable();
+    await pass();
+  }
+
+  /** jsdom loads no pictures, so report it by hand. */
+  async function showPicture(): Promise<void> {
+    page().querySelector('img')!.dispatchEvent(new Event('load'));
+    await pass();
   }
 
   async function serveWordSet(body: object = buildWordSet()): Promise<void> {
     http.expectOne(WORD_SET_URL).flush(body);
-    await fixture.whenStable();
+    await pass();
+  }
+
+  async function start(): Promise<void> {
+    await serveWordSet();
+    await click('Start');
+    await showPicture();
   }
 
   beforeEach(() => {
+    vi.useFakeTimers();
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: PROGRESS_STORAGE, useValue: null },
+        { provide: BROWSER_STORAGE, useValue: null },
       ],
     });
     fixture = TestBed.createComponent(StudyScreen);
@@ -45,149 +67,125 @@ describe('StudyScreen', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
-  it('shows a loading message, then the first picture', async () => {
+  it('shows a loading message, then the start screen', async () => {
     expect(text()).toContain('Loading');
 
     await serveWordSet();
 
-    expect(page().querySelector('img')?.alt).toBe('A drawing called First');
-    expect(text()).toContain('1 of 2');
-    expect(text()).toContain('0 of 3 words known');
-  });
-
-  // A reused <img> keeps painting the old picture until the new one has downloaded.
-  it('gives each picture its own image element', async () => {
-    await serveWordSet();
-    const firstImage = page().querySelector('img');
-
-    await click('Next');
-
-    expect(page().querySelector('img')).not.toBe(firstImage);
+    expect(text()).toContain('English first');
+    expect(text()).toContain('German first');
+    expect(page().querySelector('img')).toBeNull();
   });
 
   it.each([
     ['the download fails', () => http.expectOne(WORD_SET_URL).error(new ProgressEvent('error'))],
-    ['the file is invalid', () => http.expectOne(WORD_SET_URL).flush({ formatVersion: 1 })],
+    ['the file is invalid', () => http.expectOne(WORD_SET_URL).flush({ formatVersion: 2 })],
   ])('shows an error when %s', async (_description, respond) => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     respond();
-    await fixture.whenStable();
+    await pass();
 
     expect(page().querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
   });
 
-  it('labels in English and shows no German until a label is selected', async () => {
-    await serveWordSet();
+  it('shows one word, then its translation and status line when the time runs out', async () => {
+    await start();
 
-    expect(button('cup').textContent?.trim()).toBe('cup');
-    expect(text()).not.toMatch(/der Becher|das Dach/);
+    expect(word()?.textContent?.trim()).toBe('cup');
+    expect(document.activeElement).toBe(word());
+    expect(translation()).toBe('');
+    expect(statusLine()).toBe('');
 
-    await click('cup');
+    await pass(5);
 
-    expect(text()).toContain('der Becher');
-    expect(text()).not.toContain('das Dach');
+    expect(translation()).toBe('der Becher');
+    expect(statusLine()).toBe('Noun · German: masculine');
+    expect(word()?.textContent).toContain('comes back later');
   });
 
-  it('shows the German word and counts the word as seen once per opening', async () => {
-    await serveWordSet();
+  it('counts a tapped word as known', async () => {
+    await start();
 
-    await click('cup');
-    await click('cup');
+    word()!.click();
+    await pass();
 
-    expect(text()).toContain('der Becher');
-    expect(text()).toContain('Seen 1 time');
+    expect(translation()).toBe('der Becher');
+    expect(text()).toContain('1 of 3 words known');
   });
 
-  it('locks a missed word and returns focus to its label', async () => {
+  it('can show German first', async () => {
     await serveWordSet();
-    await click('cup');
+    page().querySelectorAll('input')[1].click();
+    await click('Start');
+    await showPicture();
 
-    await click('Not yet');
-
-    expect(text()).toContain('This word comes back later.');
-    expect(() => button('Knew it')).toThrow();
-    expect(document.activeElement).toBe(button('cup'));
+    expect(word()?.textContent?.trim()).toBe('der Becher');
+    await pass(5);
+    expect(translation()).toBe('cup');
   });
 
-  it('shows the finished message and can start again', async () => {
-    await serveWordSet();
-    for (const word of ['cup', 'roof']) {
-      await click(word);
-      await click('Knew it');
+  it('gives each picture its own image element', async () => {
+    await start();
+    const firstImage = page().querySelector('img');
+
+    await pass(8);
+    await pass(8);
+
+    expect(page().querySelector('img')).not.toBe(firstImage);
+    expect(word()).toBeNull();
+  });
+
+  it('hides the word while paused', async () => {
+    await start();
+
+    await click('Pause');
+
+    expect(word()).toBeNull();
+    expect(document.activeElement).toBe(button('Resume'));
+
+    await click('Resume');
+
+    expect(document.activeElement).toBe(word());
+  });
+
+  it('pauses when the tab is hidden', async () => {
+    await start();
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    await pass();
+
+    expect(text()).toContain('Paused');
+  });
+
+  it('leaves focus on "Pause" when the next word appears', async () => {
+    await start();
+    button('Pause').focus();
+
+    await pass(8);
+
+    expect(word()?.textContent?.trim()).toBe('roof');
+    expect(document.activeElement).toBe(button('Pause'));
+  });
+
+  it('shows the finished message and returns to the start screen', async () => {
+    await start();
+    for (let answered = 0; answered < 3; answered++) {
+      if (!word()) await showPicture();
+      word()!.click();
+      await pass(3);
     }
-    await click('Next');
-    await click('plate');
-    await click('Knew it');
 
     expect(text()).toContain('You knew every word.');
     expect(document.activeElement).toBe(button('Start again'));
 
     await click('Start again');
 
-    expect(text()).toContain('0 of 3 words known');
-  });
-
-  async function press(key: string): Promise<void> {
-    document.dispatchEvent(new KeyboardEvent('keydown', { key }));
-    await fixture.whenStable();
-  }
-
-  const heading = () => page().querySelector('h2');
-
-  it.each(['cup', 'Knew it'])(
-    'moves focus to the heading when an arrow key removes "%s"',
-    async (focused) => {
-      await serveWordSet();
-      await click('cup');
-      button(focused).focus();
-
-      await press('ArrowRight');
-
-      expect(document.activeElement).toBe(heading());
-    },
-  );
-
-  it('leaves focus on a button that stays', async () => {
-    await serveWordSet();
-    button('Next').focus();
-
-    await press('ArrowRight');
-
-    expect(document.activeElement).toBe(button('Next'));
-  });
-
-  it('moves focus to the heading after starting again', async () => {
-    await serveWordSet();
-    for (const word of ['cup', 'roof']) {
-      await click(word);
-      await click('Knew it');
-    }
-    await click('Next');
-    await click('plate');
-    await click('Knew it');
-
-    await click('Start again');
-
-    expect(document.activeElement).toBe(heading());
-  });
-
-  it('resets only after confirmation', async () => {
-    await serveWordSet();
-    await click('cup');
-    await click('Knew it');
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-
-    await click('Reset progress');
-    expect(text()).toContain('1 of 3 words known');
-
-    confirm.mockReturnValue(true);
-    await click('Reset progress');
-    expect(text()).toContain('0 of 3 words known');
-    await click('cup');
-    expect(text()).toContain('Seen 1 time');
+    expect(document.activeElement).toBe(button('Start'));
   });
 });

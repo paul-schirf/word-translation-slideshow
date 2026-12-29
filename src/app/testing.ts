@@ -9,27 +9,29 @@ function picture(file: string, title: string, words: [string, string, string][])
     credit: 'Test data',
     width: 100,
     height: 100,
-    placements: words.map(([id, word, translation], index) => ({
+    placements: words.map(([id, word1, word2], index) => ({
       id,
       x: 25 + index * 40,
       y: 50,
-      word,
-      translation,
+      partOfSpeech: 'noun',
+      word1,
+      word2,
+      word2Gender: word2.startsWith('das') ? 'neuter' : 'masculine',
     })),
   };
 }
 
 export function buildWordSet(): WordSet {
   return {
-    formatVersion: 1,
-    sourceLanguage: { code: 'de', name: 'German' },
-    translationLanguage: { code: 'en', name: 'English' },
+    formatVersion: 2,
+    word1Language: { code: 'en', name: 'English' },
+    word2Language: { code: 'de', name: 'German' },
     pictures: [
       picture('first.webp', 'First', [
-        ['cup', 'der Becher', 'cup'],
-        ['roof', 'das Dach', 'roof'],
+        ['cup', 'cup', 'der Becher'],
+        ['roof', 'roof', 'das Dach'],
       ]),
-      picture('second.webp', 'Second', [['plate', 'der Teller', 'plate']]),
+      picture('second.webp', 'Second', [['plate', 'plate', 'der Teller']]),
     ],
   };
 }

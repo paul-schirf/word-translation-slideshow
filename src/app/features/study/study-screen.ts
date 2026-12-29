@@ -10,12 +10,12 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import type { Placement, WordSet } from '../../core/models/word-set';
+import type { WordSet } from '../../core/models/word-set';
 import { ProgressService } from '../../core/services/progress.service';
+import { SettingsService, type FirstShown } from '../../core/services/settings.service';
 import { StudyService } from '../../core/services/study.service';
 import { WordSetService } from '../../core/services/word-set.service';
 import { PictureSlide } from './picture-slide';
-import { WordPanel } from './word-panel';
 
 type LoadState =
   | { readonly status: 'loading' }
@@ -24,96 +24,58 @@ type LoadState =
 
 @Component({
   selector: 'app-study-screen',
-  imports: [PictureSlide, WordPanel],
+  imports: [PictureSlide],
   templateUrl: './study-screen.html',
   styleUrl: './study-screen.css',
-  host: {
-    '(document:keydown.arrowright)': 'showNext()',
-    '(document:keydown.arrowleft)': 'showPrevious()',
-  },
+  host: { '(document:visibilitychange)': 'pauseIfHidden()' },
 })
 export class StudyScreen {
   protected readonly study = inject(StudyService);
-  protected readonly progress = inject(ProgressService);
+  protected readonly settings = inject(SettingsService);
+  private readonly progress = inject(ProgressService);
   private readonly wordSetService = inject(WordSetService);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
-  private readonly pictureSlide = viewChild(PictureSlide);
-  private readonly pictureHeading = viewChild<ElementRef<HTMLHeadingElement>>('pictureHeading');
+  private readonly startButton = viewChild<ElementRef<HTMLButtonElement>>('startButton');
+  private readonly resumeButton = viewChild<ElementRef<HTMLButtonElement>>('resumeButton');
   private readonly restartButton = viewChild<ElementRef<HTMLButtonElement>>('restartButton');
 
   protected readonly loadState = signal<LoadState>({ status: 'loading' });
-  private readonly selectedWordId = signal<string | null>(null);
-  protected readonly selectedPlacement = computed(
-    () =>
-      this.study.currentPicture()?.placements.find(({ id }) => id === this.selectedWordId()) ??
-      null,
+  protected readonly card = computed(() =>
+    this.study.wordVisible() ? this.study.current() : null,
   );
 
   constructor() {
-    // The button exists only on the finished screen; focus it so the keyboard is not lost.
+    // These buttons replace whatever had focus; focus them so the keyboard is not lost.
+    effect(() => this.resumeButton()?.nativeElement.focus());
     effect(() => this.restartButton()?.nativeElement.focus());
     // Tells Angular the screen is not stable until the words are in.
     inject(PendingTasks).run(() => this.loadWordSet());
   }
 
-  protected select(placement: Placement): void {
-    if (placement.id === this.selectedWordId()) return;
-    this.selectedWordId.set(placement.id);
-    this.progress.recordSeen(placement.id);
+  protected chooseFirst(firstShown: FirstShown): void {
+    this.settings.choose({ firstShown });
   }
 
-  protected answer(wordId: string, knewIt: boolean): void {
-    if (knewIt) {
-      this.study.markKnown(wordId);
-    } else {
-      this.study.markMissed(wordId);
-    }
-    // The answer buttons disappear, so hand focus back to the word's label.
-    this.pictureSlide()?.focusWord(wordId);
-  }
-
-  protected showNext(): void {
-    this.keepFocus();
-    this.selectedWordId.set(null);
-    this.study.next();
-  }
-
-  protected showPrevious(): void {
-    this.keepFocus();
-    this.selectedWordId.set(null);
-    this.study.previous();
+  protected pauseIfHidden(): void {
+    if (document.hidden) this.study.pause();
   }
 
   protected startAgain(): void {
-    this.keepFocus();
-    this.selectedWordId.set(null);
-    this.study.restart();
+    this.study.quit();
+    afterNextRender(() => this.startButton()?.nativeElement.focus(), { injector: this.injector });
   }
 
   protected resetProgress(): void {
-    if (!window.confirm('Clear the saved counts and start this visit again?')) return;
+    if (!window.confirm('Clear the saved counts of how often each word was seen?')) return;
     this.progress.reset();
-    this.startAgain();
-  }
-
-  /** If the change about to be made removes the focused element, focus the picture heading. */
-  private keepFocus(): void {
-    const focused = document.activeElement;
-    if (!focused || !this.host.nativeElement.contains(focused)) return;
-    afterNextRender(
-      () => {
-        if (!focused.isConnected) this.pictureHeading()?.nativeElement.focus();
-      },
-      { injector: this.injector },
-    );
+    this.study.quit();
   }
 
   private async loadWordSet(): Promise<void> {
     try {
       const wordSet = await this.wordSetService.load();
-      this.study.start(wordSet);
+      this.study.load(wordSet);
       this.loadState.set({ status: 'ready', wordSet });
     } catch (error) {
       console.error('The word file could not be loaded.', error);

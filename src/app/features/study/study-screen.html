@@ -10,48 +10,77 @@
       <p role="alert">The words could not be loaded. Reload the page to try again.</p>
     }
     @case ('ready') {
-      <div class="progress">
-        <label for="known-words">
-          {{ study.knownCount() }} of {{ study.wordCount() }} words known
-        </label>
-        <progress
-          id="known-words"
-          [max]="study.wordCount()"
-          [value]="study.knownCount()"
-        ></progress>
-      </div>
+      @let stage = study.stage();
+      @if (stage === 'start') {
+        <section class="start">
+          <p>Tap each word you know before its translation appears.</p>
+          <fieldset>
+            <legend>Show first</legend>
+            @let first = settings.settings().firstShown;
+            <label>
+              <input
+                type="radio"
+                name="first-shown"
+                [checked]="first === 'word1'"
+                (change)="chooseFirst('word1')"
+              />
+              {{ state.wordSet.word1Language.name }} first
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="first-shown"
+                [checked]="first === 'word2'"
+                (change)="chooseFirst('word2')"
+              />
+              {{ state.wordSet.word2Language.name }} first
+            </label>
+          </fieldset>
+          <button type="button" #startButton (click)="study.begin()">Start</button>
+        </section>
+      } @else {
+        <div class="progress">
+          <label for="known-words">
+            {{ study.knownCount() }} of {{ study.wordCount() }} words known
+          </label>
+          <progress
+            id="known-words"
+            [max]="study.wordCount()"
+            [value]="study.knownCount()"
+          ></progress>
+        </div>
+      }
 
-      @if (study.isFinished()) {
+      @if (stage === 'finished') {
         <section class="finished">
           <h2>Finished</h2>
           <p>You knew every word.</p>
           <button type="button" #restartButton (click)="startAgain()">Start again</button>
         </section>
-      } @else if (study.currentPicture(); as picture) {
-        <h2 #pictureHeading tabindex="-1">{{ picture.title }}</h2>
+      } @else if (stage !== 'start' && study.current(); as current) {
+        <h2>{{ current.picture.title }}</h2>
         <app-picture-slide
-          [picture]="picture"
-          [labelLanguageCode]="state.wordSet.translationLanguage.code"
-          [selectedWordId]="selectedPlacement()?.id ?? null"
-          (wordSelected)="select($event)"
+          [picture]="current.picture"
+          [card]="card()"
+          (tapped)="study.tap()"
+          (pictureLoaded)="study.pictureLoaded($event)"
         />
-        <nav aria-label="Pictures">
-          <span aria-live="polite">{{ study.slideNumber() }} of {{ study.slideCount() }}</span>
-          <button type="button" (click)="showNext()">Next</button>
-        </nav>
-        @let selected = selectedPlacement();
-        <app-word-panel
-          [placement]="selected"
-          [status]="selected ? study.statusOf(selected.id) : 'unanswered'"
-          [timesSeen]="selected ? progress.timesSeenFor(selected.id) : 0"
-          [wordLanguage]="state.wordSet.sourceLanguage"
-          [translationLanguage]="state.wordSet.translationLanguage"
-          (knewIt)="answer($event, true)"
-          (notYet)="answer($event, false)"
-        />
+        <p class="status-line" aria-live="polite">
+          {{ card()?.revealed ? current.statusLine : '' }}
+        </p>
+        <div class="controls">
+          @if (stage === 'paused') {
+            <p role="status">Paused</p>
+            <button type="button" #resumeButton (click)="study.resume()">Resume</button>
+          } @else {
+            <button type="button" (click)="study.pause()">Pause</button>
+          }
+        </div>
       }
 
-      <button type="button" class="reset" (click)="resetProgress()">Reset progress</button>
+      @if (stage === 'start' || stage === 'finished') {
+        <button type="button" class="reset" (click)="resetProgress()">Reset progress</button>
+      }
     }
   }
 </main>
