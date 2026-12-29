@@ -1,6 +1,6 @@
 # Plan: Show one word at a time, with a timed reveal
 
-Status: approved with all recommendations (D1 to D15), and built on `feature/timed-word-reveal`. Waiting for Paul's review; not committed.
+Status: approved with all recommendations (D1 to D15), and built on `feature/timed-word-reveal`. Waiting for Paul's review before merging.
 
 Changes made while building:
 
