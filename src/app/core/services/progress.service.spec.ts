@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { PROGRESS_STORAGE, PROGRESS_STORAGE_KEY, ProgressService } from './progress.service';
+import { BROWSER_STORAGE } from './browser-storage';
+import { PROGRESS_STORAGE_KEY, ProgressService } from './progress.service';
 
 /** An in-memory stand-in for localStorage. */
 function fakeStorage(initialValue?: string): Storage {
@@ -14,7 +15,7 @@ function fakeStorage(initialValue?: string): Storage {
 
 function createService(storage: Storage | null): ProgressService {
   TestBed.resetTestingModule();
-  TestBed.configureTestingModule({ providers: [{ provide: PROGRESS_STORAGE, useValue: storage }] });
+  TestBed.configureTestingModule({ providers: [{ provide: BROWSER_STORAGE, useValue: storage }] });
   return TestBed.inject(ProgressService);
 }
 

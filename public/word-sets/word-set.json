@@ -1,12 +1,12 @@
 {
-  "formatVersion": 1,
-  "sourceLanguage": {
-    "code": "de",
-    "name": "German"
-  },
-  "translationLanguage": {
+  "formatVersion": 2,
+  "word1Language": {
     "code": "en",
     "name": "English"
+  },
+  "word2Language": {
+    "code": "de",
+    "name": "German"
   },
   "pictures": [
     {
@@ -21,36 +21,46 @@
           "id": "kitchen-window",
           "x": 53,
           "y": 33,
-          "word": "das Fenster",
-          "translation": "window"
+          "partOfSpeech": "noun",
+          "word1": "window",
+          "word2": "das Fenster",
+          "word2Gender": "neuter"
         },
         {
           "id": "kitchen-apron",
           "x": 70,
           "y": 70,
-          "word": "die Schürze",
-          "translation": "apron"
+          "partOfSpeech": "noun",
+          "word1": "apron",
+          "word2": "die Schürze",
+          "word2Gender": "feminine"
         },
         {
           "id": "kitchen-plate",
           "x": 40,
           "y": 89,
-          "word": "der Teller",
-          "translation": "plate"
+          "partOfSpeech": "noun",
+          "word1": "plate",
+          "word2": "der Teller",
+          "word2Gender": "masculine"
         },
         {
           "id": "kitchen-mug",
           "x": 70,
           "y": 96,
-          "word": "die Tasse",
-          "translation": "mug"
+          "partOfSpeech": "noun",
+          "word1": "mug",
+          "word2": "die Tasse",
+          "word2Gender": "feminine"
         },
         {
           "id": "kitchen-sponge",
           "x": 32,
           "y": 82,
-          "word": "der Schwamm",
-          "translation": "sponge"
+          "partOfSpeech": "noun",
+          "word1": "sponge",
+          "word2": "der Schwamm",
+          "word2Gender": "masculine"
         }
       ]
     },
@@ -66,36 +76,46 @@
           "id": "stall-cup",
           "x": 22,
           "y": 87,
-          "word": "der Becher",
-          "translation": "cup"
+          "partOfSpeech": "noun",
+          "word1": "cup",
+          "word2": "der Becher",
+          "word2Gender": "masculine"
         },
         {
           "id": "stall-bottle",
           "x": 21,
           "y": 22,
-          "word": "die Flasche",
-          "translation": "bottle"
+          "partOfSpeech": "noun",
+          "word1": "bottle",
+          "word2": "die Flasche",
+          "word2Gender": "feminine"
         },
         {
           "id": "stall-light-bulb",
           "x": 63,
           "y": 13,
-          "word": "die Glühbirne",
-          "translation": "light bulb"
+          "partOfSpeech": "noun",
+          "word1": "light bulb",
+          "word2": "die Glühbirne",
+          "word2Gender": "feminine"
         },
         {
           "id": "stall-shirt",
           "x": 80,
           "y": 57,
-          "word": "das Hemd",
-          "translation": "shirt"
+          "partOfSpeech": "noun",
+          "word1": "shirt",
+          "word2": "das Hemd",
+          "word2Gender": "neuter"
         },
         {
           "id": "stall-skirt",
           "x": 25,
           "y": 74,
-          "word": "der Rock",
-          "translation": "skirt"
+          "partOfSpeech": "noun",
+          "word1": "skirt",
+          "word2": "der Rock",
+          "word2Gender": "masculine"
         }
       ]
     },
@@ -111,36 +131,46 @@
           "id": "yard-curtain",
           "x": 28,
           "y": 10,
-          "word": "der Vorhang",
-          "translation": "curtain"
+          "partOfSpeech": "noun",
+          "word1": "curtain",
+          "word2": "der Vorhang",
+          "word2Gender": "masculine"
         },
         {
           "id": "yard-laundry",
           "x": 74,
           "y": 37,
-          "word": "die Wäsche",
-          "translation": "laundry"
+          "partOfSpeech": "noun",
+          "word1": "laundry",
+          "word2": "die Wäsche",
+          "word2Gender": "feminine"
         },
         {
           "id": "yard-dress",
           "x": 62,
           "y": 48,
-          "word": "das Kleid",
-          "translation": "dress"
+          "partOfSpeech": "noun",
+          "word1": "dress",
+          "word2": "das Kleid",
+          "word2Gender": "neuter"
         },
         {
           "id": "yard-coffee-pot",
           "x": 65,
           "y": 83,
-          "word": "die Kanne",
-          "translation": "coffee pot"
+          "partOfSpeech": "noun",
+          "word1": "coffee pot",
+          "word2": "die Kanne",
+          "word2Gender": "feminine"
         },
         {
           "id": "yard-roof",
           "x": 68,
           "y": 12,
-          "word": "das Dach",
-          "translation": "roof"
+          "partOfSpeech": "noun",
+          "word1": "roof",
+          "word2": "das Dach",
+          "word2Gender": "neuter"
         }
       ]
     }

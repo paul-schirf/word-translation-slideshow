@@ -6,25 +6,33 @@
       [alt]="shown.alt"
       [width]="shown.width"
       [height]="shown.height"
+      (load)="pictureLoaded.emit(shown.file)"
+      (error)="pictureLoaded.emit(shown.file)"
     />
   }
-  @for (placement of picture().placements; track placement.id) {
-    @let status = study.statusOf(placement.id);
-    <button
-      type="button"
-      [class]="'label ' + status"
-      [style.left.%]="placement.x"
-      [style.top.%]="placement.y"
-      [attr.data-word-id]="placement.id"
-      [attr.aria-pressed]="placement.id === selectedWordId()"
-      (click)="wordSelected.emit(placement)"
-    >
-      <span [attr.lang]="labelLanguageCode()">{{ placement.translation }}</span>
-      @if (status === 'known') {
-        <span aria-hidden="true">✓</span><span class="visually-hidden">, known</span>
-      } @else if (status === 'missed') {
-        <span aria-hidden="true">↻</span><span class="visually-hidden">, comes back later</span>
+  @let word = card();
+  <div
+    class="card"
+    [class.known]="word?.revealed && word?.known"
+    [class.missed]="word?.revealed && !word?.known"
+    [style.--x.%]="word?.placement?.x"
+    [style.--y.%]="word?.placement?.y"
+  >
+    @for (current of word ? [word] : []; track current.placement.id) {
+      <button #wordButton type="button" class="presented" (click)="tapped.emit()">
+        <span [attr.lang]="current.presented.language.code">{{ current.presented.text }}</span>
+        @if (current.revealed && current.known) {
+          <span aria-hidden="true">✓</span><span class="visually-hidden">, known</span>
+        } @else if (current.revealed) {
+          <span aria-hidden="true">↻</span><span class="visually-hidden">, comes back later</span>
+        }
+      </button>
+    }
+    <!-- Always present, so screen readers announce the translation when it arrives. -->
+    <p class="translation" aria-live="polite">
+      @if (word?.revealed) {
+        <span [attr.lang]="word?.translation?.language?.code">{{ word?.translation?.text }}</span>
       }
-    </button>
-  }
+    </p>
+  </div>
 </figure>

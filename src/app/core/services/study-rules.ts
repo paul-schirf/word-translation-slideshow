@@ -1,67 +1,100 @@
-// The study rules as plain functions: each takes a visit and returns a new one.
+// The study rules as plain functions: each takes a run and returns a new one. No timers here.
 
-/** The word IDs on each picture, in slide order. */
-export type SlideWordIds = readonly (readonly string[])[];
+import type { Language, Placement, WordSet } from '../models/word-set';
+import type { FirstShown } from './settings.service';
 
-export type WordStatus = 'unanswered' | 'known' | 'missed';
-
-/** One page load's worth of studying. Nothing here is saved. */
-export interface Visit {
-  /** Indexes of the pictures shown in this round. Fixed when the round starts. */
-  readonly roundPictureIndexes: readonly number[];
+/** One run goes from "Start" until every word is known. Nothing here is saved. */
+export interface Run {
+  /** The word IDs of the current round, in the order they are shown. */
+  readonly round: readonly string[];
+  /** Equals the length of the round once the run is finished. */
   readonly position: number;
+  /** Whether the translation of the current word is showing. */
+  readonly revealed: boolean;
   readonly knownIds: ReadonlySet<string>;
-  /** Words marked "Not yet" in this round. Cleared when the next round starts. */
-  readonly missedIds: ReadonlySet<string>;
+  readonly tappedThisRound: boolean;
+  /** True on the first word of a round that follows a round with no taps. */
+  readonly nobodyTapped: boolean;
 }
 
-export function startVisit(slides: SlideWordIds): Visit {
+export function startRun(wordIds: readonly string[]): Run {
   return {
-    roundPictureIndexes: slides.map((_, pictureIndex) => pictureIndex),
+    round: wordIds,
     position: 0,
+    revealed: false,
     knownIds: new Set(),
-    missedIds: new Set(),
+    tappedThisRound: false,
+    nobodyTapped: false,
   };
 }
 
-export function wordStatus(visit: Visit, wordId: string): WordStatus {
-  if (visit.knownIds.has(wordId)) return 'known';
-  return visit.missedIds.has(wordId) ? 'missed' : 'unanswered';
+export function currentWordId(run: Run): string | null {
+  return run.round[run.position] ?? null;
 }
 
-/** A word can be answered once per round, so a second answer changes nothing. */
-export function markKnown(visit: Visit, wordId: string): Visit {
-  if (wordStatus(visit, wordId) !== 'unanswered') return visit;
-  return { ...visit, knownIds: new Set([...visit.knownIds, wordId]) };
+export function isFinished(run: Run): boolean {
+  return run.position >= run.round.length;
 }
 
-export function markMissed(visit: Visit, wordId: string): Visit {
-  if (wordStatus(visit, wordId) !== 'unanswered') return visit;
-  return { ...visit, missedIds: new Set([...visit.missedIds, wordId]) };
-}
-
-export function isFinished(visit: Visit, slides: SlideWordIds): boolean {
-  return slides.every((wordIds) => wordIds.every((wordId) => visit.knownIds.has(wordId)));
-}
-
-/** After the last picture, starts a round of the pictures that still have unfinished words. */
-export function goToNext(visit: Visit, slides: SlideWordIds): Visit {
-  if (isFinished(visit, slides)) return visit;
-  if (visit.position < visit.roundPictureIndexes.length - 1) {
-    return { ...visit, position: visit.position + 1 };
-  }
-  const unfinishedPictureIndexes = slides.flatMap((wordIds, pictureIndex) =>
-    wordIds.some((wordId) => !visit.knownIds.has(wordId)) ? [pictureIndex] : [],
-  );
+/** A tap before the time runs out: the word is known. */
+export function tap(run: Run): Run {
+  const wordId = currentWordId(run);
+  if (wordId === null || run.revealed) return run;
   return {
-    ...visit,
-    roundPictureIndexes: unfinishedPictureIndexes,
-    position: 0,
-    missedIds: new Set(),
+    ...run,
+    revealed: true,
+    knownIds: new Set([...run.knownIds, wordId]),
+    tappedThisRound: true,
   };
 }
 
-/** Stops at the first picture of the round. */
-export function goToPrevious(visit: Visit): Visit {
-  return visit.position === 0 ? visit : { ...visit, position: visit.position - 1 };
+/** The time ran out: the translation shows, and the word stays unknown. */
+export function timeOut(run: Run): Run {
+  if (isFinished(run) || run.revealed) return run;
+  return { ...run, revealed: true };
+}
+
+/** Moves on from a revealed word. After the last one, the unknown words form the next round. */
+export function advance(run: Run): Run {
+  if (isFinished(run) || !run.revealed) return run;
+  const next = { ...run, position: run.position + 1, revealed: false, nobodyTapped: false };
+  if (next.position < run.round.length) return next;
+
+  const unknown = run.round.filter((wordId) => !run.knownIds.has(wordId));
+  if (unknown.length === 0) return next;
+  return {
+    ...next,
+    round: unknown,
+    position: 0,
+    tappedThisRound: false,
+    nobodyTapped: !run.tappedThisRound,
+  };
+}
+
+export interface ShownWord {
+  readonly text: string;
+  readonly language: Language;
+}
+
+/** Turns a placement's two words into the one presented first and its translation. */
+export function presentedAndTranslation(
+  wordSet: WordSet,
+  placement: Placement,
+  firstShown: FirstShown,
+): { readonly presented: ShownWord; readonly translation: ShownWord } {
+  const word1 = { text: placement.word1, language: wordSet.word1Language };
+  const word2 = { text: placement.word2, language: wordSet.word2Language };
+  return firstShown === 'word1'
+    ? { presented: word1, translation: word2 }
+    : { presented: word2, translation: word1 };
+}
+
+/** For example "Noun · German: neuter". */
+export function statusLine(wordSet: WordSet, placement: Placement): string {
+  const { partOfSpeech, word1Gender, word2Gender } = placement;
+  return [
+    partOfSpeech[0].toUpperCase() + partOfSpeech.slice(1),
+    ...(word1Gender ? [`${wordSet.word1Language.name}: ${word1Gender}`] : []),
+    ...(word2Gender ? [`${wordSet.word2Language.name}: ${word2Gender}`] : []),
+  ].join(' · ');
 }

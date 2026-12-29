@@ -12,8 +12,12 @@ It is a personal project built with AI help. The code, words and design must be 
 ## What it does (Decided)
 
 **Study screen**
-- Shows a slide show: several pictures in each session, one at a time, each with about five words placed on the objects.
-- Labels show the translation (English). You recall the word (German), tap the label to check it, then mark "Knew it" or "Not yet".
+- Shows a slide show over several pictures, each with about five words placed on the objects. One word is shown at a time.
+- The first word shown is the **presented word**. The second, shown directly below it, is the **translation**.
+- You recall the translation and tap the presented word before the time runs out (5 seconds to start). Tapping in time counts as known. Either way the translation then appears, and 3 seconds later the next word.
+- A status line shows the part of speech and any gender while the translation is showing.
+- Before starting a run you choose which language is presented first. The times are settings; there is no control for them yet.
+- A run can be paused. It also pauses when the tab is hidden, or after a round with no taps.
 - Missed words come back later in the same visit.
 - Counts how often each word was seen, shows a progress bar, and remembers progress.
 
@@ -29,10 +33,10 @@ It is a personal project built with AI help. The code, words and design must be 
 |---|---|
 | App | TypeScript and current Angular, with standalone components and signals |
 | Pictures | **JPG, PNG and WebP files only** |
-| Word data | Each word, its language and its translation belong to a location on a picture. Each placement has one source word and one translation |
+| Word data | Each location on a picture has two words, `word1` and `word2`, in two languages, one part of speech, and an optional gender for each word |
 | Database | **Cloudflare D1** |
 | Builder access | Paul-only authentication in version 1, with a design that can support later user accounts |
-| Initial languages | English picture labels; you recall the German word. Language choices must be data-driven |
+| Initial languages | English (`word1`) and German (`word2`); either can be presented first. Language choices must be data-driven |
 | Review | Missed words return in the same visit. No scheduling across days |
 | App hosting | Cloudflare Pages or Workers, free plan, separate from existing sites, which must not be changed |
 | Tests and release | GitHub Actions runs the tests after every change and publishes when they pass |
@@ -69,10 +73,10 @@ Proposed:
 ## Data design (Proposed)
 
 - `languages`: id, code, name
-- `word_sets`: id, title, source language id, translation language id
+- `word_sets`: id, title, word1 language id, word2 language id
 - `word_set_pictures`: word set id, picture id, position in the slide show
 - `pictures`: id, file name or object key, title, source, width, height
-- `placements`: id, word set id, picture id, x and y as percentages of the picture, source text, translation text
+- `placements`: id, word set id, picture id, x and y as percentages of the picture, part of speech, word1, word2, word1 gender and word2 gender (both optional)
 
 Table changes are kept as numbered SQL migration files in the repository. The final picture storage key depends on Q4.
 

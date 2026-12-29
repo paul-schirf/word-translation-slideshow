@@ -4,14 +4,22 @@ export interface Language {
   readonly name: string;
 }
 
+export type PartOfSpeech = 'noun' | 'verb' | 'adjective' | 'adverb';
+export type Gender = 'masculine' | 'feminine' | 'neuter' | 'common';
+
 export interface Placement {
   /** Permanent: saved progress is keyed by it, so never change or reuse one. */
   readonly id: string;
   /** Position of the label's centre, as a percentage of the picture. */
   readonly x: number;
   readonly y: number;
-  readonly word: string;
-  readonly translation: string;
+  /** Shared by both words. */
+  readonly partOfSpeech: PartOfSpeech;
+  /** The numbers only tell the languages apart. The settings say which word is presented first. */
+  readonly word1: string;
+  readonly word2: string;
+  readonly word1Gender?: Gender;
+  readonly word2Gender?: Gender;
 }
 
 export interface Picture {
@@ -25,8 +33,8 @@ export interface Picture {
 }
 
 export interface WordSet {
-  readonly formatVersion: 1;
-  readonly sourceLanguage: Language;
-  readonly translationLanguage: Language;
+  readonly formatVersion: 2;
+  readonly word1Language: Language;
+  readonly word2Language: Language;
   readonly pictures: readonly Picture[];
 }

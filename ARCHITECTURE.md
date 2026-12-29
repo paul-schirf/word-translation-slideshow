@@ -6,14 +6,15 @@ This describes the intended design. Only the study screen (build step 1) exists 
 
 - **Browser app:** Angular and TypeScript with standalone components and signals. The study and builder screens share application models and services.
 - **API:** a Cloudflare Worker is the only route from the browser to the data. The browser never accesses D1 directly or receives database credentials. Authentication must be decided before any endpoint that writes data is deployed. The API style is not decided. If it is REST, keep an OpenAPI contract and use Swagger UI to explore it.
-- **Database:** Cloudflare D1 stores languages, word sets, picture details and placements. Each placement has one source word and one translation. Table changes are numbered SQL migration files in the repository.
+- **Database:** Cloudflare D1 stores languages, word sets, picture details and placements. Each placement has two words, one part of speech and an optional gender for each word. Table changes are numbered SQL migration files in the repository.
 - **Picture storage:** not decided. Store picture details separately from the image data, and assume no storage service until one is chosen. Any choice must work without adding a payment method.
 - **Study progress:** stored in the browser, separately from word-set content.
 - **MCP helper:** a C# development tool that runs locally and is not part of the deployed app. It works with pictures in one allowed folder and versioned JSON word files. It never connects to D1.
 
 ## Rules that apply across parts
 
-- Keep languages data-driven. Initial content is German words with English translations: pictures are labelled in English and you recall the German.
+- Keep languages data-driven. A word set names the language of `word1` and of `word2` (initially English and German), and a setting chooses which is presented first.
+- Study settings (times and which word is presented first) have their defaults in one place and are saved in the browser, apart from progress.
 - Keep study behavior in a testable service. A missed word comes back later in the same visit, after the other words. A session is one visit to the website. There is no scheduling across days.
 - Give every word a permanent ID, starting with the first word file.
 - Keep imported and exported word data in versioned JSON, and validate it when loaded.
@@ -42,6 +43,6 @@ There is no lint command.
 ## Where things are
 
 - `schemas/word-set.schema.json`: the word file format. `src/app/core/models/word-set.ts` holds the matching types.
-- `src/app/core/services/`: study rules (plain functions), and the study, progress and word file services.
+- `src/app/core/services/`: study rules (plain functions, no timers), and the study (which owns the timers), settings, progress and word file services.
 - `src/app/features/study/`: the study screen.
 - `public/word-sets/`: the word file and its pictures.

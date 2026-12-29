@@ -1,8 +1,17 @@
-import { Component, ElementRef, inject, input, output } from '@angular/core';
+import { Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
 import type { Picture, Placement } from '../../core/models/word-set';
-import { StudyService } from '../../core/services/study.service';
+import type { ShownWord } from '../../core/services/study-rules';
 
-/** One picture with its word labels placed over it. */
+/** The word on the picture: the presented word and, once revealed, its translation. */
+export interface Card {
+  readonly placement: Placement;
+  readonly presented: ShownWord;
+  readonly translation: ShownWord;
+  readonly revealed: boolean;
+  readonly known: boolean;
+}
+
+/** One picture with at most one word placed over it. */
 @Component({
   selector: 'app-picture-slide',
   templateUrl: './picture-slide.html',
@@ -10,14 +19,17 @@ import { StudyService } from '../../core/services/study.service';
 })
 export class PictureSlide {
   readonly picture = input.required<Picture>();
-  readonly labelLanguageCode = input.required<string>();
-  readonly selectedWordId = input<string | null>(null);
-  readonly wordSelected = output<Placement>();
+  readonly card = input<Card | null>(null);
+  readonly tapped = output<void>();
+  readonly pictureLoaded = output<string>();
 
-  protected readonly study = inject(StudyService);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly wordButton = viewChild<ElementRef<HTMLButtonElement>>('wordButton');
 
-  focusWord(wordId: string): void {
-    this.host.nativeElement.querySelector<HTMLButtonElement>(`[data-word-id="${wordId}"]`)?.focus();
+  constructor() {
+    // Each word is a new button. It takes focus, unless the user is on another control.
+    effect(() => {
+      const button = this.wordButton()?.nativeElement;
+      if (button && document.activeElement?.tagName !== 'BUTTON') button.focus();
+    });
   }
 }

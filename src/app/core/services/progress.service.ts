@@ -1,26 +1,15 @@
-import { DestroyRef, Injectable, InjectionToken, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { BROWSER_STORAGE } from './browser-storage';
 
 export const PROGRESS_STORAGE_KEY = 'picture-words.progress';
 const PROGRESS_FORMAT_VERSION = 1;
 
 type TimesSeen = Readonly<Record<string, number>>;
 
-/** Null when the browser refuses access to storage, for example when site data is blocked. */
-export const PROGRESS_STORAGE = new InjectionToken<Storage | null>('PROGRESS_STORAGE', {
-  providedIn: 'root',
-  factory: () => {
-    try {
-      return window.localStorage;
-    } catch {
-      return null;
-    }
-  },
-});
-
 /** How many times each word has been seen, saved in the browser. */
 @Injectable({ providedIn: 'root' })
 export class ProgressService {
-  private readonly storage = inject(PROGRESS_STORAGE);
+  private readonly storage = inject(BROWSER_STORAGE);
   private readonly timesSeen = signal<TimesSeen>(this.read() ?? {});
   /** While true, storage is behind the counts in memory, so it must not replace them. */
   private saveFailed = false;
