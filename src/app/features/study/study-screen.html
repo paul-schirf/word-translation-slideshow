@@ -31,7 +31,7 @@
         <h2 #pictureHeading tabindex="-1">{{ picture.title }}</h2>
         <app-picture-slide
           [picture]="picture"
-          [wordLanguageCode]="state.wordSet.sourceLanguage.code"
+          [labelLanguageCode]="state.wordSet.translationLanguage.code"
           [selectedWordId]="selectedPlacement()?.id ?? null"
           (wordSelected)="select($event)"
         />

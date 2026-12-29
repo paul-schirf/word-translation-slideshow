@@ -2,7 +2,7 @@ import { Component, input, output } from '@angular/core';
 import type { Language, Placement } from '../../core/models/word-set';
 import type { WordStatus } from '../../core/services/study-rules';
 
-/** The meaning of the selected word, with the two answers. */
+/** The selected word and its translation, with the two answers. */
 @Component({
   selector: 'app-word-panel',
   templateUrl: './word-panel.html',

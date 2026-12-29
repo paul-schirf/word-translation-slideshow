@@ -36,7 +36,7 @@ Work as a seasoned developer on a small team, where the humans are your fellow d
 ## Application Requirements
 
 - The study screen is a slide show with several pictures per session.
-- The study screen must support German picture labels and English translations initially.
+- The study screen labels pictures with the translation and tests recall of the source word, initially English labels and German words.
 - Languages must be data-driven, not hard-coded as application constants.
 - Missed words come back later in the same visit. Do not add scheduling across days.
 - Each placement has one source word and one translation.

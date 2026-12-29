@@ -13,7 +13,7 @@ It is a personal project built with AI help. The code, words and design must be 
 
 **Study screen**
 - Shows a slide show: several pictures in each session, one at a time, each with about five words placed on the objects.
-- Tap a word to see its meaning, then mark "Knew it" or "Not yet".
+- Labels show the translation (English). You recall the word (German), tap the label to check it, then mark "Knew it" or "Not yet".
 - Missed words come back later in the same visit.
 - Counts how often each word was seen, shows a progress bar, and remembers progress.
 
@@ -32,7 +32,7 @@ It is a personal project built with AI help. The code, words and design must be 
 | Word data | Each word, its language and its translation belong to a location on a picture. Each placement has one source word and one translation |
 | Database | **Cloudflare D1** |
 | Builder access | Paul-only authentication in version 1, with a design that can support later user accounts |
-| Initial languages | German picture labels and English translations; language choices must be data-driven |
+| Initial languages | English picture labels; you recall the German word. Language choices must be data-driven |
 | Review | Missed words return in the same visit. No scheduling across days |
 | App hosting | Cloudflare Pages or Workers, free plan, separate from existing sites, which must not be changed |
 | Tests and release | GitHub Actions runs the tests after every change and publishes when they pass |

@@ -10,7 +10,7 @@ import { StudyService } from '../../core/services/study.service';
 })
 export class PictureSlide {
   readonly picture = input.required<Picture>();
-  readonly wordLanguageCode = input.required<string>();
+  readonly labelLanguageCode = input.required<string>();
   readonly selectedWordId = input<string | null>(null);
   readonly wordSelected = output<Placement>();
 

@@ -32,18 +32,19 @@ test('moves between pictures', async ({ page }) => {
 
 test('brings a missed word back after the other pictures', async ({ page }) => {
   const [missed, ...others] = firstPicture.placements;
-  await answer(page, missed.word, 'Not yet');
+  await answer(page, missed.translation, 'Not yet');
   await expect(page.getByText('This word comes back later.')).toBeVisible();
-  for (const other of others) await answer(page, other.word, 'Knew it');
+  for (const other of others) await answer(page, other.translation, 'Knew it');
   for (const picture of wordSet.pictures.slice(1)) {
     await button(page, 'Next').click();
-    for (const placement of picture.placements) await answer(page, placement.word, 'Knew it');
+    for (const placement of picture.placements)
+      await answer(page, placement.translation, 'Knew it');
   }
 
   await button(page, 'Next').click();
 
   await expect(position(page, '1 of 1')).toBeVisible();
-  await answer(page, missed.word, 'Knew it');
+  await answer(page, missed.translation, 'Knew it');
   await expect(page.getByRole('heading', { name: 'Finished' })).toBeVisible();
   await expect(page.getByText(`${totalWords} of ${totalWords} words known`)).toBeVisible();
 
@@ -52,17 +53,17 @@ test('brings a missed word back after the other pictures', async ({ page }) => {
 });
 
 test('keeps the seen count after a reload, until reset', async ({ page }) => {
-  const { word } = firstPicture.placements[0];
-  await answer(page, word, 'Knew it');
+  const { translation } = firstPicture.placements[0];
+  await answer(page, translation, 'Knew it');
 
   await page.reload();
   await expect(page.getByText(`0 of ${totalWords} words known`)).toBeVisible();
-  await label(page, word).click();
+  await label(page, translation).click();
   await expect(page.getByText('Seen 2 times')).toBeVisible();
 
   page.once('dialog', (dialog) => dialog.accept());
   await button(page, 'Reset progress').click();
-  await label(page, word).click();
+  await label(page, translation).click();
   await expect(page.getByText('Seen 1 time')).toBeVisible();
 });
 
@@ -70,9 +71,10 @@ test('works by keyboard alone', async ({ page }) => {
   const { word, translation } = firstPicture.placements[0];
 
   await page.keyboard.press('Tab');
-  await expect(label(page, word)).toBeFocused();
+  await expect(label(page, translation)).toBeFocused();
+  await expect(page.getByText(word)).toHaveCount(0);
   await page.keyboard.press('Enter');
-  await expect(page.getByText(`English: ${translation}`)).toBeVisible();
+  await expect(page.getByText(word)).toBeVisible();
 
   // Tab past the other labels, "Next" and nothing else to reach the answer.
   const knewIt = button(page, 'Knew it');
@@ -81,7 +83,7 @@ test('works by keyboard alone', async ({ page }) => {
     await page.keyboard.press('Tab');
   }
   await page.keyboard.press('Enter');
-  await expect(label(page, word)).toBeFocused();
+  await expect(label(page, translation)).toBeFocused();
   await expect(page.getByText(`1 of ${totalWords} words known`)).toBeVisible();
 
   await page.keyboard.press('ArrowRight');
@@ -91,7 +93,7 @@ test('works by keyboard alone', async ({ page }) => {
 });
 
 test('styles every button as text only', async ({ page }) => {
-  await label(page, firstPicture.placements[0].word).click();
+  await label(page, firstPicture.placements[0].translation).click();
 
   for (const element of await page.getByRole('button').all()) {
     await expect(element).toHaveCSS('border-top-width', '0px');
@@ -104,7 +106,7 @@ async function expectLabelsClear(page: Page, picture: (typeof wordSet.pictures)[
   await expect(image).toBeVisible();
   const frame = (await image.boundingBox())!;
   const boxes = [];
-  for (const { word } of picture.placements) {
+  for (const { translation: word } of picture.placements) {
     boxes.push({ word, ...(await label(page, word).boundingBox())! });
   }
 
@@ -140,7 +142,7 @@ for (const { name, viewport } of screens) {
       await expect(page.getByRole('heading', { name: picture.title })).toBeVisible();
       await expectLabelsClear(page, picture);
       // "Not yet" adds a mark to each label, and never ends the round early.
-      for (const { word } of picture.placements) await answer(page, word, 'Not yet');
+      for (const { translation } of picture.placements) await answer(page, translation, 'Not yet');
       await expectLabelsClear(page, picture);
       await button(page, 'Next').click();
     }
