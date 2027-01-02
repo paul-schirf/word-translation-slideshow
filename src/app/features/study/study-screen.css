@@ -30,7 +30,8 @@ progress {
 }
 
 .start,
-.finished {
+.finished,
+.goodbye {
   text-align: center;
 }
 

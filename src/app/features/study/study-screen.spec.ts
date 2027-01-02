@@ -93,6 +93,23 @@ describe('StudyScreen', () => {
     expect(page().querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
   });
 
+  it('shows a goodbye screen on exit, and returns with the language choice kept', async () => {
+    await serveWordSet();
+    page().querySelectorAll('input')[1].click();
+
+    await click('Exit');
+
+    expect(text()).toContain('Goodbye. You can now close this tab.');
+    expect(page().querySelector('input')).toBeNull();
+    expect(text()).not.toContain('Reset progress');
+    expect(document.activeElement).toBe(button('Back'));
+
+    await click('Back');
+
+    expect(document.activeElement).toBe(button('Start'));
+    expect(page().querySelectorAll('input')[1].checked).toBe(true);
+  });
+
   it('shows one word, then its translation and status line when the time runs out', async () => {
     await start();
 
