@@ -70,11 +70,12 @@
         </p>
         <div class="controls">
           @if (stage === 'paused') {
-            <p role="status">Paused</p>
+            <p role="status" class="visually-hidden">Paused</p>
             <button type="button" #resumeButton (click)="study.resume()">Resume</button>
           } @else {
             <button type="button" (click)="study.pause()">Pause</button>
           }
+          <button type="button" (click)="restart()">Restart</button>
         </div>
       }
 

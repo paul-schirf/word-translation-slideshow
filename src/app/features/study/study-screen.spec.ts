@@ -146,6 +146,7 @@ describe('StudyScreen', () => {
     await click('Pause');
 
     expect(word()).toBeNull();
+    expect(page().querySelector('[role="status"]')?.classList).toContain('visually-hidden');
     expect(document.activeElement).toBe(button('Resume'));
 
     await click('Resume');
@@ -171,6 +172,49 @@ describe('StudyScreen', () => {
 
     expect(word()?.textContent?.trim()).toBe('roof');
     expect(document.activeElement).toBe(button('Pause'));
+  });
+
+  it('restarts from the start screen after a confirmation', async () => {
+    await start();
+    word()!.click();
+    await pass();
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    await click('Restart');
+
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(button('Start'));
+
+    await click('Start');
+
+    expect(text()).toContain('0 of 3 words known');
+  });
+
+  it('keeps the run, and gives the word its full time again, when a restart is cancelled', async () => {
+    await start();
+    await pass(4);
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+    await click('Restart');
+    await pass(4);
+
+    expect(word()?.textContent?.trim()).toBe('cup');
+    expect(translation()).toBe('');
+
+    await pass(1);
+
+    expect(translation()).toBe('der Becher');
+  });
+
+  it('stays paused when a restart is cancelled while paused', async () => {
+    await start();
+    await click('Pause');
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+    await click('Restart');
+
+    expect(text()).toContain('Paused');
+    expect(word()).toBeNull();
   });
 
   it('shows the finished message and returns to the start screen', async () => {
