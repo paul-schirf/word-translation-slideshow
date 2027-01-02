@@ -91,6 +91,26 @@ test('keeps the seen count after a reload, until reset', async ({ page }) => {
   expect(await seen()).toBe('nothing');
 });
 
+test('restarts a run by keyboard, after asking', async ({ page }) => {
+  await start(page);
+  await expectWord(page, words[0].placement.word1);
+  await presented(page).click();
+  await pass(page, 0.1);
+
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await button(page, 'Restart').press('Enter');
+  await expect(page.getByText(`1 of ${total} words known`)).toBeVisible();
+
+  page.once('dialog', (dialog) => dialog.accept());
+  await button(page, 'Restart').press('Enter');
+  await pass(page, 0.1);
+  await expect(button(page, 'Start')).toBeFocused();
+
+  await button(page, 'Start').press('Enter');
+  await expectWord(page, words[0].placement.word1);
+  await expect(page.getByText(`0 of ${total} words known`)).toBeVisible();
+});
+
 test('pauses when the tab is hidden', async ({ page }) => {
   await start(page);
   await expectWord(page, words[0].placement.word1);

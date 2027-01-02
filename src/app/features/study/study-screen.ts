@@ -66,6 +66,18 @@ export class StudyScreen {
     afterNextRender(() => this.startButton()?.nativeElement.focus(), { injector: this.injector });
   }
 
+  /** Asks first, because the run cannot be recovered. */
+  protected restart(): void {
+    const wasRunning = this.study.stage() === 'running';
+    // Otherwise the word's time would pass while the question is open.
+    this.study.pause();
+    if (window.confirm('Restart? The words you marked as known in this run will be cleared.')) {
+      this.startAgain();
+    } else if (wasRunning) {
+      this.study.resume();
+    }
+  }
+
   protected resetProgress(): void {
     if (!window.confirm('Clear the saved counts of how often each word was seen?')) return;
     this.progress.reset();
