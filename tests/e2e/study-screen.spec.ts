@@ -111,6 +111,17 @@ test('restarts a run by keyboard, after asking', async ({ page }) => {
   await expect(page.getByText(`0 of ${total} words known`)).toBeVisible();
 });
 
+test('exits and returns by keyboard', async ({ page }) => {
+  await button(page, 'Exit').press('Enter');
+  await pass(page, 0.1);
+  await expect(page.getByText('You can now close this tab.')).toBeVisible();
+  await expect(button(page, 'Back')).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await pass(page, 0.1);
+  await expect(button(page, 'Start')).toBeFocused();
+});
+
 test('pauses when the tab is hidden', async ({ page }) => {
   await start(page);
   await expectWord(page, words[0].placement.word1);

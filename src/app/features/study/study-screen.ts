@@ -40,7 +40,11 @@ export class StudyScreen {
   private readonly resumeButton = viewChild<ElementRef<HTMLButtonElement>>('resumeButton');
   private readonly restartButton = viewChild<ElementRef<HTMLButtonElement>>('restartButton');
 
+  private readonly backButton = viewChild<ElementRef<HTMLButtonElement>>('backButton');
+
   protected readonly loadState = signal<LoadState>({ status: 'loading' });
+  /** Whether the goodbye screen is showing. A page cannot close a tab the user opened. */
+  protected readonly exited = signal(false);
   protected readonly card = computed(() =>
     this.study.wordVisible() ? this.study.current() : null,
   );
@@ -49,6 +53,7 @@ export class StudyScreen {
     // These buttons replace whatever had focus; focus them so the keyboard is not lost.
     effect(() => this.resumeButton()?.nativeElement.focus());
     effect(() => this.restartButton()?.nativeElement.focus());
+    effect(() => this.backButton()?.nativeElement.focus());
     // Tells Angular the screen is not stable until the words are in.
     inject(PendingTasks).run(() => this.loadWordSet());
   }
@@ -64,6 +69,15 @@ export class StudyScreen {
   protected startAgain(): void {
     this.study.quit();
     afterNextRender(() => this.startButton()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected exit(): void {
+    this.exited.set(true);
+  }
+
+  protected back(): void {
+    this.exited.set(false);
+    this.startAgain();
   }
 
   /** Asks first, because the run cannot be recovered. */

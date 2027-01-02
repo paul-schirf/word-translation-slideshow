@@ -11,7 +11,12 @@
     }
     @case ('ready') {
       @let stage = study.stage();
-      @if (stage === 'start') {
+      @if (exited()) {
+        <section class="goodbye">
+          <p>Goodbye. You can now close this tab.</p>
+          <button type="button" #backButton (click)="back()">Back</button>
+        </section>
+      } @else if (stage === 'start') {
         <section class="start">
           <p>Tap each word you know before its translation appears.</p>
           <fieldset>
@@ -36,7 +41,10 @@
               {{ state.wordSet.word2Language.name }} first
             </label>
           </fieldset>
-          <button type="button" #startButton (click)="study.begin()">Start</button>
+          <div class="controls">
+            <button type="button" #startButton (click)="study.begin()">Start</button>
+            <button type="button" (click)="exit()">Exit</button>
+          </div>
         </section>
       } @else {
         <div class="progress">
@@ -79,7 +87,7 @@
         </div>
       }
 
-      @if (stage === 'start' || stage === 'finished') {
+      @if (!exited() && (stage === 'start' || stage === 'finished')) {
         <button type="button" class="reset" (click)="resetProgress()">Reset progress</button>
       }
     }

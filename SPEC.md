@@ -17,6 +17,7 @@ It is a personal project built with AI help. The code, words and design must be 
 - You recall the translation and tap the presented word before the time runs out (5 seconds to start). Tapping in time counts as known. Either way the translation then appears, and 3 seconds later the next word.
 - A status line shows the part of speech and any gender while the translation is showing.
 - Before starting a run you choose which language is presented first. The times are settings; there is no control for them yet.
+- "Exit" on the start screen shows a goodbye screen, with a way back.
 - A run can be restarted, after a confirmation. This returns to the start screen.
 - A run can be paused. It also pauses when the tab is hidden, or after a round with no taps.
 - Missed words come back later in the same visit.
