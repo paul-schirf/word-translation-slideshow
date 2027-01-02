@@ -144,13 +144,20 @@ const screens = [
   { name: 'the default screen', viewport: null },
   { name: 'a landscape phone', viewport: { width: 844, height: 390 } },
   { name: 'a narrow phone', viewport: { width: 320, height: 568 } },
+  // Fonts differ between systems, so widen the letters to try longer labels.
+  {
+    name: 'a narrow phone with a wide font',
+    viewport: { width: 320, height: 568 },
+    spacing: '0.15em',
+  },
 ];
 
-for (const { name, viewport } of screens) {
+for (const { name, viewport, spacing } of screens) {
   for (const first of ['English', 'German'] as const) {
     test(`keeps every word inside its picture, ${first} first, on ${name}`, async ({ page }) => {
       if (viewport) await page.setViewportSize(viewport);
       await start(page, first);
+      if (spacing) await page.addStyleTag({ content: `figure * { letter-spacing: ${spacing}; }` });
 
       for (const { picture, placement } of words) {
         await expectWord(page, first === 'English' ? placement.word1 : placement.word2);

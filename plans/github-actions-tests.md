@@ -58,3 +58,7 @@ One new file, `.github/workflows/test.yml`, with one job on `ubuntu-latest`:
 
 - Publishing to Cloudflare and any credentials (step 4).
 - Requiring the check before merging. This is a repository setting you can turn on after the first passing run.
+
+## Changes made while building
+
+- The first run on Linux found labels sticking out past the side edges of the picture, because of wider fonts. Paul approved a fix in this pull request: labels near a side now move inwards (`picture-slide.css`), with a wide-font layout test.

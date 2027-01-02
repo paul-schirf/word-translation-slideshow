@@ -15,7 +15,7 @@
     class="card"
     [class.known]="word?.revealed && word?.known"
     [class.missed]="word?.revealed && !word?.known"
-    [style.--x.%]="word?.placement?.x"
+    [style.--x]="word?.placement?.x"
     [style.--y.%]="word?.placement?.y"
   >
     @for (current of word ? [word] : []; track current.placement.id) {
