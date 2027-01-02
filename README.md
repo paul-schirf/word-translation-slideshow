@@ -15,6 +15,8 @@ npm start          # http://localhost:4200
 
 ## Test it
 
+GitHub Actions runs these checks and a production build on every pull request and on pushes to `main`.
+
 ```sh
 npm test           # file checks and unit tests
 npm run typecheck
