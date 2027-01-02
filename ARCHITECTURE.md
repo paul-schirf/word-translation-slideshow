@@ -1,6 +1,6 @@
 # Architecture
 
-This describes the intended design. Only the study screen (build step 1) exists so far. `SPEC.md` is the source for decisions and open questions; treat its proposals as unapproved.
+This describes the intended design. Only the study screen (build step 1) and the test workflow (step 2) exist so far. `SPEC.md` is the source for decisions and open questions; treat its proposals as unapproved.
 
 ## Parts
 
@@ -22,7 +22,7 @@ This describes the intended design. Only the study screen (build step 1) exists 
 - The builder is for Paul only in version 1, with room for later user accounts. Do not add a broader user system or choose an authentication provider without approval.
 - Keep the app usable by keyboard and on a phone, including a way to position labels without dragging.
 - Stay within the free Cloudflare plan and keep deployment secrets out of the repository.
-- GitHub Actions is to test changes and publish passing builds from `main`. No workflow exists yet.
+- GitHub Actions is to test changes and publish passing builds from `main`. `.github/workflows/test.yml` runs the tests; nothing publishes yet.
 
 ## Commands
 
